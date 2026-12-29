@@ -1,0 +1,44 @@
+name: 每日更新
+on:
+  schedule:                       # 時間是 UTC。官方開放資料只給最新一日，所以晚上抓一次，隔天早上補一次
+    - cron: '43 10 * * 1-5'       # 台北 18:43，週一到週五
+    - cron: '47 22 * * 1-5'       # 台北隔日 06:47，週二到週六
+  workflow_dispatch:
+permissions:
+  contents: write                 # 把累積的歷史存回 state 分支
+  pages: write
+  id-token: write
+  actions: write                  # 避免 60 天沒活動時排程被停用
+concurrency: { group: daily, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: 取回累積的歷史
+        run: bash ops/state.sh load
+      - name: 抓資料、檢查、產生網站
+        id: run
+        env: { SLOT: '${{ github.event.schedule }}' }
+        run: bash ops/ci.sh
+      - name: 存回歷史
+        if: steps.run.outputs.save == 'yes'
+        run: bash ops/state.sh save
+      - uses: actions/configure-pages@v6
+        if: steps.run.outputs.deploy == 'yes'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.run.outputs.deploy == 'yes'
+        with: { path: _site }
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.run.outputs.deploy == 'yes'
+      - name: 讓排程保持啟用
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/enable" || true
+      - name: 有問題就讓這次執行失敗，GitHub 會寄信
+        if: steps.run.outputs.alarm != ''
+        env: { MSG: '${{ steps.run.outputs.alarm }}' }
+        run: echo "::error::$MSG"; exit 1
