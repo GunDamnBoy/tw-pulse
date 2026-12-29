@@ -13,12 +13,14 @@ try{
 relief.src=window.TWP_RELIEF||'relief.webp';relief.onload=()=>{dirty=true};
 const P=[...A.rows,...A.out.map(o=>({...o,far:1,m:null}))],by={},tick={};
 P.forEach((p,i)=>{p.ix=i;by[p.id]=p;if(p.t)tick[p.t]=p;if(p.lo!=null){p.vec=vec(p.lo,p.la)}p.on=1;p.al=1});
+if(A.fs?.rel){const w=A.fs.who.map(w=>({w}));for(const [a,b,k] of A.fs.rel)A.edges.push([P[a].id,P[b].id,'supplies','',null,[],null,w[k]]);A.fs.rel=null}
 const ORD=[...P].sort((a,b)=>(a.m||0)-(b.m||0));
 const rank=A.rows.filter(p=>p.m).sort((a,b)=>b.m-a.m);
 const S={},C={};                                       // S 供應商、C 客戶：id → [{p,e}]
 for(const e of A.edges){(S[e[1]]??=[]).push({p:by[e[0]],e});(C[e[0]]??=[]).push({p:by[e[1]],e})}
 const merge=l=>{const m=new Map;for(const x of l||[]){const o=m.get(x.p.id);o?o.es.push(x.e):m.set(x.p.id,{p:x.p,es:[x.e]})}return [...m.values()].sort((a,b)=>(b.p.m||0)-(a.p.m||0))};
 const LS=e=>e[6]&&!e[5].length;                       // 只有 Refinitiv、沒有原文
+const FS=e=>e[7]&&!e[5].length;                       // 只有 FactSet、沒有原文連結
 const KIND={supplies:'供應',manufactures:'代工製造',adopts:'採用',platform:'系統夥伴',plan:'計畫'};
 /* ---------- 格式 ---------- */
 const num=(v,d=1)=>v==null?'—':(Math.abs(v)<.5*10**-d?'':v>0?'＋':v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -105,7 +107,7 @@ function buildArcs(){
     let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const nl=Math.hypot(...n)||1;n=n.map(v=>v/nl);
     const near=w<.1,h=((x.p.ix*37)%17)/17,bl=near?(.10+.16*h)*(s?-1:1)*(n[0]*.857+n[1]*.515>0?1:-1):0,N=near?22:Math.max(26,Math.round(w*46)),q=[],sw=Math.sin(w)||1;
     for(let i=0;i<=N;i++){const t=i/N,u=Math.sin((1-t)*w)/sw,v=Math.sin(t*w)/sw,z=Math.sin(Math.PI*t),up=1+(near?0:.10*w*z),o=bl*w*z;q.push([(a[0]*u+b[0]*v+n[0]*o)*up,(a[1]*u+b[1]*v+n[1]*o)*up,(a[2]*u+b[2]*v+n[2]*o)*up])}
-    arcs.push({q,s,p:x.p,plan:x.es.every(e=>e[2]==='plan'),ls:x.es.every(LS)?x.es[0][6].s:0,dl:Math.min(700,k++*22),h})}
+    arcs.push({q,s,p:x.p,plan:x.es.every(e=>e[2]==='plan'),ls:x.es.every(LS)?x.es[0][6].s:x.es.every(FS)?72:0,dl:Math.min(700,k++*22),h})}
 }
 /* ---------- 繪圖 ---------- */
 const FT='"Noto Sans TC","PingFang TC","Noto Sans CJK TC",sans-serif',FN='"Schibsted Grotesk","Noto Sans TC","Noto Sans CJK TC",sans-serif';
@@ -241,7 +243,7 @@ function frame(now){
 /* ---------- 選取 ---------- */
 function select(p,o={}){
   if(!p)return;if(p!==st.sel)st.more=false;
-  if(p.i!=null)st.ind=null;st.sel=p;st.path=null;st.hover=null;st.t0=performance.now();const by_=l=>(l||[]).filter(x=>st.src==='doc'?x.e[5].length:st.src==='ls'?x.e[6]:1);st.sup=merge(by_(S[p.id]));st.cus=merge(by_(C[p.id])).filter(x=>!st.sup.some(s=>s.p===x.p));
+  if(p.i!=null)st.ind=null;st.sel=p;st.path=null;st.hover=null;st.t0=performance.now();const by_=l=>(l||[]).filter(x=>st.src==='doc'?x.e[5].length:st.src==='ls'?x.e[6]:st.src==='fs'?x.e[7]:1);st.sup=merge(by_(S[p.id]));st.cus=merge(by_(C[p.id])).filter(x=>!st.sup.some(s=>s.p===x.p));
   st.sset=new Set(st.sup.map(x=>x.p));st.set=new Set([p,...st.sup.map(x=>x.p),...st.cus.map(x=>x.p)]);
   if(o.keep!=null)st.trail=st.trail.slice(0,o.keep+1);else if(st.trail.at(-1)!==p){st.trail.push(p);if(st.trail.length>5)st.trail.shift()}
   buildArcs();if(st.mode!=='map')mode('map',1);
@@ -279,14 +281,16 @@ function homePanel(){
     <h3>全市場 <small>${A.day}</small></h3><div class="ud"><i style="flex:${up};background:var(--up)"></i><i style="flex:${w.length-up-dn};background:#4a6268"></i><i style="flex:${dn};background:var(--dn)"></i></div><p class="sm mu"><span class="up">${up} 漲</span>　${w.length-up-dn} 平　<span class="dn">${dn} 跌</span></p><h3>前 50 名</h3>${seg()}<div id="lst">${/^r/.test(st.list)?rnote:''}${listHTML()}</div>`;
   h+=about();b.innerHTML=h;bindSearch();
 }
-const hubRow=(t,sub,f,min)=>{const n=A.out.map(o=>by[o.id]).filter(f).map(p=>[p,new Set([...(S[p.id]||[]),...(C[p.id]||[])].filter(x=>x.p.t).map(x=>x.p.id)).size]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).slice(0,12);return n.length?`<h3>${t} <small>${sub}</small></h3><div class="chips">${n.map(([p,k])=>`<button data-co="${p.id}">${E(p.n)} <span class="n mu">${k}</span></button>`).join('')}</div>`:''};
-const hubs=()=>hubRow('從國際大廠往回看','往來的台股家數',abroad,4)+hubRow('從政府與國營事業往回看','得標的台股家數',p=>p.k==='政府與國營',3);
-const about=()=>`<details><summary>資料與限制</summary><p class="sm">行情、市值、營收、季報與上櫃法人，取自證交所與櫃買中心政府開放資料；政府採購取自政府電子採購網；交易日 ${A.day}，${new Date(A.as_of).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} 取得。每個交易日自動更新。</p><p class="sm"><b>上市三大法人未取得</b>，所以法人顏色只涵蓋上櫃公司。</p><p class="sm">位置依公司登記地址，精確到鄉鎮市區。同區公司以螺旋散開，不是門牌位置。${A.lost} 家登記在海外或讀不出地區，不在地圖上。海外公司標到總部城市。</p><p class="sm">有原文的供應鏈關係 ${A.edges.filter(e=>e[5].length).length} 筆，其中 ${A.edges.filter(e=>e[5].some(v=>/^N0/.test(v[0]))).length} 筆由每日重大訊息、${A.edges.filter(e=>e[5].some(v=>/^G01/.test(v[0]))).length} 筆由政府採購決標公告自動抽出，待研究員簽核。採購網只公開部分決標案，這裡只收單筆 5,000 萬元以上，最早到 2024 年 11 月。沒有連線不代表沒有往來。國際大廠只收自己公布供應商名單、或在公告中點名台廠的公司。</p>${A.lseg?`<p class="sm"><b>Refinitiv 供應鏈</b>另有 ${A.lseg.only} 筆，畫成虛線。這是模型從文件推估，看不到原文，方向也可能錯。只畫分數 ${A.lseg.score} 以上、三年內更新的。目前只匯入 ${A.lseg.files.length} 家的供應鏈頁：${A.lseg.files.map(f=>E(by[f[0]].n)).join('、')}。</p>`:''}${A.est?`<p class="sm"><b>Refinitiv 分析師預估</b>，${A.est.at} 匯出，共 ${A.est.k} 家。目標價與 EPS 是平均值。產業獲利預估＝明年 EPS 乘股數加總，只用至少 3 位分析師、修正不超過五成的 ${A.est.used} 家。</p><p class="sm"><b>內部版含授權資料，請勿外傳。</b></p>`:''}<p class="sm mu">地形：Mapzen Terrain Tiles（AWS Open Data）。行政區：內政部圖資（taiwan-atlas）。世界：Natural Earth。內容供研究討論，不是投資建議。快照 ${E(A.id)}</p></details>`;
+const hubRow=(t,sub,f,min,only=()=>1)=>{const n=A.out.map(o=>by[o.id]).filter(f).map(p=>[p,new Set([...(S[p.id]||[]),...(C[p.id]||[])].filter(x=>x.p.t&&only(x.e)).map(x=>x.p.id)).size]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).slice(0,12);return n.length?`<h3>${t} <small>${sub}</small></h3><div class="chips">${n.map(([p,k])=>`<button data-co="${p.id}">${E(p.n)} <span class="n mu">${k}</span></button>`).join('')}</div>`:''};
+const hubs=()=>hubRow('從國際大廠往回看','往來的台股家數',abroad,4)+hubRow('從政府與國營事業往回看','得標的台股家數',p=>p.k==='政府與國營',3,e=>e[5].length);
+const about=()=>`<details><summary>資料與限制</summary><p class="sm">行情、市值、營收、季報與上櫃法人，取自證交所與櫃買中心政府開放資料；政府採購取自政府電子採購網；交易日 ${A.day}，${new Date(A.as_of).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} 取得。每個交易日自動更新。</p><p class="sm"><b>上市三大法人未取得</b>，所以法人顏色只涵蓋上櫃公司。</p><p class="sm">位置依公司登記地址，精確到鄉鎮市區。同區公司以螺旋散開，不是門牌位置。${A.lost} 家登記在海外或讀不出地區，不在地圖上。海外公司標到總部城市。</p><p class="sm">有原文的供應鏈關係 ${A.edges.filter(e=>e[5].length).length} 筆，其中 ${A.edges.filter(e=>e[5].some(v=>/^N0/.test(v[0]))).length} 筆由每日重大訊息、${A.edges.filter(e=>e[5].some(v=>/^G01/.test(v[0]))).length} 筆由政府採購決標公告自動抽出，待研究員簽核。採購網只公開部分決標案，這裡只收單筆 5,000 萬元以上，最早到 2024 年 11 月。沒有連線不代表沒有往來。國際大廠只收自己公布供應商名單、或在公告中點名台廠的公司。</p>${A.lseg?`<p class="sm"><b>Refinitiv 供應鏈</b>另有 ${A.lseg.only} 筆，畫成虛線。這是模型從文件推估，看不到原文，方向也可能錯。只畫分數 ${A.lseg.score} 以上、三年內更新的。目前只匯入 ${A.lseg.files.length} 家的供應鏈頁：${A.lseg.files.map(f=>E(by[f[0]].n)).join('、')}。</p>`:''}${A.fs?`<p class="sm"><b>FactSet 供應鏈</b>另有 ${A.fs.only.toLocaleString()} 筆，畫成虛線，${A.fs.at} 讀取，不會每天更新。FactSet 依公司揭露整理，但沒有附逐筆原文，所以和有原文的分開。只收供應商與客戶，不收投資、合作等夥伴關係。另有 ${A.fs.both} 筆原文關係，FactSet 也有。Source: FactSet.</p>`:''}${A.est?`<p class="sm"><b>Refinitiv 分析師預估</b>，${A.est.at} 匯出，共 ${A.est.k} 家。目標價與 EPS 是平均值。產業獲利預估＝明年 EPS 乘股數加總，只用至少 3 位分析師、修正不超過五成的 ${A.est.used} 家。</p><p class="sm"><b>內部版含授權資料，請勿外傳。</b></p>`:''}<p class="sm mu">地形：Mapzen Terrain Tiles（AWS Open Data）。行政區：內政部圖資（taiwan-atlas）。世界：Natural Earth。內容供研究討論，不是投資建議。快照 ${E(A.id)}</p></details>`;
 const yrs=x=>{const y=[...new Set(x.es.flatMap(e=>e[5].map(v=>A.docs[v[0]][1].slice(0,4))))].filter(Boolean).sort();return y.length?y.map((v,i)=>i?v.slice(2):v).join('·'):''};
 const lsm=x=>x.es.length&&x.es.every(LS)?x.es[0][6]:null;
+const fsm=x=>x.es.length&&x.es.every(FS)?x.es[0][7]:null;
 const bid=x=>{for(const e of x.es){const m=/^政府採購 (\d+) 筆，共 ([\d,.]+) 億元$/.exec(e[3]);if(m)return m}};
-const chip=x=>`<button ${lsm(x)?`class="ls" title="Refinitiv 信心分數 ${lsm(x).s}，${lsm(x).d} 更新，${lsm(x).n} 則片段${lsm(x).bi?'，供應商與客戶兩個方向都有':''}" `:''}data-${x.p.vec||(S[x.p.id]||C[x.p.id])?'co':'no'}="${x.p.id}" data-pv="${x.p.id}">${E(x.p.n)}${x.p.c!=null?val(x.p.c):''}${bid(x)?`<em class="n">${x.p.far?bid(x)[1]+' 筆 ':''}${bid(x)[2]} 億</em>`:x.p.c==null&&x.p.p?`<em>${E(x.p.p)}</em>`:''}${lsm(x)?`<i class="n">${lsm(x).s}</i>`:''}</button>`;
-const seen=x=>lsm(x)?lsm(x).n:999;
+const chip=x=>`<button ${lsm(x)?`class="ls" title="Refinitiv 信心分數 ${lsm(x).s}，${lsm(x).d} 更新，${lsm(x).n} 則片段${lsm(x).bi?'，供應商與客戶兩個方向都有':''}" `:fsm(x)?`class="ls" title="FactSet，${fsm(x).w}" `:''}data-${x.p.vec||(S[x.p.id]||C[x.p.id])?'co':'no'}="${x.p.id}" data-pv="${x.p.id}">${E(x.p.n)}${x.p.c!=null?val(x.p.c):''}${bid(x)?`<em class="n">${x.p.far?bid(x)[1]+' 筆 ':''}${bid(x)[2]} 億</em>`:x.p.c==null&&x.p.p?`<em>${E(x.p.p)}</em>`:''}${lsm(x)?`<i class="n">${lsm(x).s}</i>`:''}</button>`;
+const RK={'雙方揭露':4,'多種揭露':3,'供應商揭露':2,'客戶揭露':2};const deg=p=>(S[p.id]?.length||0)+(C[p.id]?.length||0);
+const seen=x=>lsm(x)?lsm(x).n:fsm(x)?(RK[fsm(x).w]||1)*1000+Math.min(999,deg(x.p))-9000:999;
 function side(l,t,c){if(!l.length)return '';let hid=0;const F=l.filter(x=>abroad(x.p));if(!st.more&&F.length>30){const keep=new Set(F.sort((a,b)=>seen(b)-seen(a)).slice(0,24));hid=F.length-24;l=l.filter(x=>!F.includes(x)||keep.has(x))}const tw=l.filter(x=>!x.p.far),un=l.filter(x=>x.p.far&&x.p.k==='台灣'),fo=l.filter(x=>abroad(x.p)),gv=l.filter(x=>x.p.k==='政府與國營'),gi={},gk={};tw.forEach(x=>(gi[A.inds[x.p.i]?.n||'其他']??=[]).push(x));fo.forEach(x=>(gk[x.p.k]??=[]).push(x));
   const v=tw.map(x=>x.p.c).filter(v=>v!=null),u=v.filter(x=>x>0).length,d=v.filter(x=>x<0).length;
   return `<div class="${c}"><h3><span><i class="dot" style="background:var(--${c})"></i>${t} ${l.length+hid} 家</span><small>${v.length?`上市櫃 ${v.length} 家：${u} 漲 ${d} 跌`:''}</small></h3>${l.some(bid)?'<p class="sm mu">億元是得標金額合計。採購網只公開部分決標案，這裡只收 2024 年 11 月起、單筆 5,000 萬元以上。</p>':''}${v.length>2?`<div class="ud"><i style="flex:${u};background:var(--up)"></i><i style="flex:${v.length-u-d};background:#4a6268"></i><i style="flex:${d};background:var(--dn)"></i></div>`:''}`+
@@ -298,8 +302,9 @@ function company(p){
   let h=top_()+`<button class="back" data-home="1">← 回全市場</button>`;
   h+=p.far?`<h2>${E(p.n)}</h2><p class="mu">${E(p.k)}${p.p?'　'+E(p.p):''}</p>`:`<h2>${E(p.n)} <span class="mu n" style="font-size:18px;font-weight:500">${p.t}</span></h2><p class="mu">${E(A.inds[p.i]?.n||'')}　${E(p.p||'登記在海外，不在地圖上')}　${p.v?'上櫃':'上市'}</p><div class="px"><b class="n">${p.px==null?'—':p.px.toLocaleString('en-US')}</b>${val(p.c,v=>pc(v,2))}<span class="mu n">市值 ${cap(p.m)}</span></div>`;
   if(far&&!p.far)h+=`<div class="row"><button class="${st.wide?'ghost':'go'}" data-wide="1">${st.wide?'拉回台灣':'拉遠看全球，海外 '+far+' 家'}</button></div>`;
-  const al=[...(S[p.id]||[]),...(C[p.id]||[])],nd=new Set(al.filter(x=>x.e[5].length).map(x=>x.p.id)).size,nl=new Set(al.filter(x=>x.e[6]).map(x=>x.p.id)).size;
+  const al=[...(S[p.id]||[]),...(C[p.id]||[])],nd=new Set(al.filter(x=>x.e[5].length).map(x=>x.p.id)).size,nl=new Set(al.filter(x=>x.e[6]).map(x=>x.p.id)).size,nf=new Set(al.filter(x=>x.e[7]).map(x=>x.p.id)).size;
   if(nl)h+=`<div class="seg src" role="group" aria-label="關係來源">${[['all','全部'],['doc','有原文 '+nd],['ls','Refinitiv '+nl]].map(([k,t])=>`<button data-src="${k}" aria-pressed="${st.src===k}">${t}</button>`).join('')}</div><p class="sm mu">實線有公開原文。虛線只有 Refinitiv，數字是信心分數。</p>`;
+  if(nf)h+=`<div class="seg src" role="group" aria-label="關係來源">${[['all','全部'],['doc','有原文 '+nd],['fs','FactSet '+nf]].map(([k,t])=>`<button data-src="${k}" aria-pressed="${st.src===k}">${t}</button>`).join('')}</div><p class="sm mu">實線有公開原文。虛線來自 FactSet，沒有逐筆原文連結。</p>`;
   if(!p.far)h+=view(p);
   h+=side(st.sup,'供應商','sup')+side(st.cus,'客戶與夥伴','cus');const low=A.lseg?.low[p.id];
   if(low&&st.src!=='doc')h+=`<p class="sm mu">Refinitiv 另有 ${low} 筆沒有畫，因為分數低於 ${A.lseg.score}、超過三年沒更新，或公司名無法辨認。</p>`;
