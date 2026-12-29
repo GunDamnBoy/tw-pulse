@@ -42,7 +42,7 @@ def merge(A, rel=None, book=None):
             return tick.get(k[2:])                       # 已下市或改代號就不畫
         if k not in known:
             b = book.get(k)
-            if b is None:                                # 指向本站其他來源的公司，那個來源這次沒到
+            if b is None or not b['name']:               # 指向本站其他來源的公司，那個來源這次沒到
                 return None
             p = cities.get(k) or ([b['city'], float(b['lon']), float(b['lat'])] if b['lon'] else [None] * 3)
             A['out'].append(dict(id=k, n=b['name'], k=b['country'], p=p[0], lo=p[1], la=p[2]))
@@ -68,6 +68,10 @@ def merge(A, rel=None, book=None):
                 e += [None] * (7 - len(e)) + ([dict(v, x=int((e[0], e[1]) != (a, b)))] if len(e) < 8 else [])
             continue
         only.append((a, b, WHO.index(r['who'])))
+    for o in A['out']:                                       # 產業別：首頁把國際大廠分組用
+        s = book.get(o['id'], {}).get('sector')
+        if s:
+            o['sec'] = s
     # 只有 FactSet 的關係上萬筆，用公司序號存，前端載入時再展開成一般的關係
     ix = {x['id']: k for k, x in enumerate([*A['rows'], *A['out']])}
     A['fs'] = dict(rel=[[ix[a], ix[b], w] for a, b, w in only], who=WHO, only=len(only), both=both, lost=lost, at=at)
