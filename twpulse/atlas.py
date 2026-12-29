@@ -10,7 +10,7 @@ from .db import ROOT
 from .metrics import dec
 from .normalize import point
 
-COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'TW': '台灣'}
+COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'KR': '韓國', 'TW': '台灣'}
 f = publish.f
 
 
@@ -67,7 +67,9 @@ def build(con, snap):
         if i not in have:
             c = cities.get(i)
             out.append(dict(id=i, n=n, k=COUNTRY.get(jur.get(i), jur.get(i)), p=c and c[0], lo=c and c[1], la=c and c[2]))
-    edges = [[e['src'], e['dst'], e['kind'], e['product'], e['sku'], [[v['doc'], v['claim'], v['limitation'], v['locator']] for v in e['ev']]] for e in snap['edges']]
+    # 既有證據不改寫；同一筆關係後來補了名單原件，顯示時才更新這句說明
+    note = lambda e, v: v['limitation'].replace('尚未直接核對名單原件', '名單原件已另附') if any(x['doc'] == 'DOC-apple22' for x in e['ev']) else v['limitation']
+    edges = [[e['src'], e['dst'], e['kind'], e['product'], e['sku'], [[v['doc'], v['claim'], note(e, v), v['locator']] for v in e['ev']]] for e in snap['edges']]
     docs = {d: [v['uri'], v['published'] or ''] for d, v in snap['docs'].items() if any(d == x[0] for e in edges for x in e[5])}
 
     # 產業彙總：漲跌以成交額加權，營收取中位數
