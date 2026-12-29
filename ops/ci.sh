@@ -1,0 +1,14 @@
+#!/bin/bash
+# 退出碼對應：0／10 發布；20 資料異常，不存也不發布；30 來源沒到齊。
+cd "$(dirname "$0")/.."; OUT="${GITHUB_OUTPUT:-/dev/stdout}"
+python3 -m twpulse daily --public; code=$?
+alarm=; save=no; deploy=no
+case $code in
+  0|10) save=yes; rm -rf _site
+        if python3 -m twpulse bundle _site && msg=$(python3 ops/check_site.py _site); then deploy=yes; echo "$msg"; else echo "$msg"; alarm="網站檢查沒過，保留上次版本：$(echo "$msg" | tail -1)"; fi ;;
+  20) alarm="資料異常，沒有發布，保留上次版本" ;;
+  30) save=yes
+      if [ "$SLOT" = "43 10 * * 1-5" ]; then echo "晚上這次來源還沒到齊，早上會再抓一次"; else alarm="官方來源沒有到齊，保留上次版本"; fi ;;
+  *)  alarm="程式錯誤，退出碼 $code" ;;
+esac
+{ echo "save=$save"; echo "deploy=$deploy"; echo "alarm=$alarm"; } >> "$OUT"
