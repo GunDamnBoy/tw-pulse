@@ -1,0 +1,5 @@
+site_id,issuer_id,city,site_name,site_kind,doc_id,known_at,valid_from,valid_to
+TSMC-1,TW-22099131,新竹,總部、十二 A 廠,晶圓廠,DOC-fab,2026-12-29T10:30:00+08:00,,
+TSMC-2,TW-22099131,台中,十五 A 廠,晶圓廠,DOC-fab,2026-12-29T10:30:00+08:00,,
+TSMC-3,TW-22099131,台南,十八 A 廠,晶圓廠,DOC-fab,2026-12-29T10:30:00+08:00,,
+TSMC-4,TW-22099131,高雄,二十二廠,晶圓廠,DOC-fab,2026-12-29T10:30:00+08:00,,
