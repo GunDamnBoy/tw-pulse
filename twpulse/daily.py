@@ -61,8 +61,10 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
                 log(f'     {n}')
             if r['isolated']:
                 log(f'     隔離 {r["isolated"]} 列：{r["reasons"]}')
-        except (FetchError, normalize.FormatError) as e:
-            st['sources'][k] = dict(ok=False, error=str(e))
+        except Exception as e:                       # 重大訊息的寫法千變萬化，抽取出錯只跳過它，不影響行情
+            if not isinstance(e, (FetchError, normalize.FormatError)) and kind != 'news':
+                raise
+            st['sources'][k] = dict(ok=False, error=f'{type(e).__name__} {e}')
             log(f'  ✗ {e}')
     seed(con, log)
     lost = [k for k in NEED if k in st['sources'] and not st['sources'][k]['ok']]

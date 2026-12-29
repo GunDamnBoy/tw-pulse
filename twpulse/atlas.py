@@ -10,7 +10,7 @@ from .db import ROOT
 from .metrics import dec
 from .normalize import point
 
-COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'KR': '韓國', 'TW': '台灣'}
+COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'KR': '韓國', 'ZZ': '海外，所在地未查', 'TW': '台灣'}
 f = publish.f
 
 

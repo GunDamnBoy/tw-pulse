@@ -29,11 +29,13 @@ OFFICIAL = {
  'Q05': ('TWSE', 'finance', TW + 'opendata/t187ap06_L_basi', 'https://openapi.twse.com.tw/', 4),
  'Q06': ('TPEX', 'finance', TP + 'mopsfin_t187ap06_O_ci', 'https://www.tpex.org.tw/openapi/', 600),
  'Q07': ('TPEX', 'finance', TP + 'mopsfin_t187ap07_O_ci', 'https://www.tpex.org.tw/openapi/', 600),
+ 'N01': ('TWSE', 'news', TW + 'opendata/t187ap04_L', 'https://openapi.twse.com.tw/', 1),
+ 'N02': ('TPEX', 'news', TP + 'mopsfin_t187ap04_O', 'https://www.tpex.org.tw/openapi/', 1),
  'H00': ('TWSE', 'calendar', TW + 'holidaySchedule/holidaySchedule', 'https://data.gov.tw/dataset/11761', 10),
 }
 NAMES = {'M01': '上市公司基本資料', 'M02': '上櫃公司基本資料', 'P01': '上市個股成交', 'P02': '上櫃個股收盤行情', 'F02': '上櫃三大法人明細',
          'R01': '上市月營收', 'R02': '上櫃月營收', 'Q01': '上市損益表（一般業）', 'Q02': '上市資產負債表（一般業）', 'Q03': '上市損益表（金控）', 'Q04': '上市資產負債表（金控）',
-         'Q05': '上市損益表（銀行）', 'Q06': '上櫃損益表（一般業）', 'Q07': '上櫃資產負債表（一般業）', 'H00': '開休市日期', 'F01': '上市三大法人買賣超（合約檔或人工下載）'}
+         'Q05': '上市損益表（銀行）', 'Q06': '上櫃損益表（一般業）', 'Q07': '上櫃資產負債表（一般業）', 'H00': '開休市日期', 'N01': '上市每日重大訊息', 'N02': '上櫃每日重大訊息', 'F01': '上市三大法人買賣超（合約檔或人工下載）'}
 
 
 class FetchError(RuntimeError):

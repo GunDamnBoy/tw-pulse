@@ -6,6 +6,7 @@ import json
 import re
 from collections import defaultdict
 
+from . import disclosure
 from .db import ROOT
 from .sources import OFFICIAL
 
@@ -165,6 +166,7 @@ def basic(con, sid, rows, sha, at):
         iid = f'TW-{tax}' if re.fullmatch(r'\d{8}', tax) else f'TWX-{tk}'
         if ind not in INDUSTRY:
             notes.append(f'{tk} {name} 產業代碼 {ind} 不在對照表，暫不歸類')
+        disclosure.learn([r], '公司名稱' if venue == 'TWSE' else 'CompanyName', lambda _: iid)
         start = day8(listed)
         if not start:
             notes.append(f'{tk} {name} 沒有上市櫃日期，略過')
@@ -417,4 +419,4 @@ def finance(con, sid, rows, sha, at):
     return lines(out), [f'{y} 年第 {q} 季，{n} 家']
 
 
-HANDLER = dict(basic=basic, quote=quote, flow=flow_tpex, revenue=revenue, calendar=calendar, finance=finance)
+HANDLER = dict(news=disclosure.news, basic=basic, quote=quote, flow=flow_tpex, revenue=revenue, calendar=calendar, finance=finance)
