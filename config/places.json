@@ -1,0 +1,2578 @@
+{
+"臺東縣成功鎮": [
+121.3541,
+23.1264,
+0.0341,
+"Chenggong Township",
+"Taitung County"
+],
+"屏東縣佳冬鄉": [
+120.5469,
+22.4291,
+0.016,
+"Jiadong Township",
+"Pingtung County"
+],
+"雲林縣麥寮鄉": [
+120.238,
+23.7914,
+0.0316,
+"Mailiao Township",
+"Yunlin County"
+],
+"臺東縣綠島鄉": [
+121.4904,
+22.6597,
+0.0106,
+"Ludao Township",
+"Taitung County"
+],
+"臺東縣蘭嶼鄉": [
+121.5504,
+22.0472,
+0.019,
+"Lanyu Township",
+"Taitung County"
+],
+"彰化縣田中鎮": [
+120.5903,
+23.8574,
+0.0166,
+"Tianzhong Township",
+"Changhua County"
+],
+"彰化縣社頭鄉": [
+120.6022,
+23.9055,
+0.0169,
+"Shetou Township",
+"Changhua County"
+],
+"屏東縣竹田鄉": [
+120.5279,
+22.5897,
+0.0153,
+"Zhutian Township",
+"Pingtung County"
+],
+"屏東縣萬丹鄉": [
+120.477,
+22.5882,
+0.0216,
+"Wandan Township",
+"Pingtung County"
+],
+"苗栗縣三灣鄉": [
+120.9526,
+24.6361,
+0.0209,
+"Sanwan Township",
+"Miaoli County"
+],
+"新竹縣峨眉鄉": [
+121.0111,
+24.6782,
+0.0193,
+"Emei Township",
+"Hsinchu County"
+],
+"苗栗縣南庄鄉": [
+121.0175,
+24.5662,
+0.0361,
+"Nanzhuang Township",
+"Miaoli County"
+],
+"嘉義縣太保市": [
+120.3439,
+23.473,
+0.023,
+"Taibao City",
+"Chiayi County"
+],
+"嘉義縣中埔鄉": [
+120.5365,
+23.4042,
+0.0322,
+"Zhongpu Township",
+"Chiayi County"
+],
+"嘉義縣番路鄉": [
+120.6075,
+23.4278,
+0.0299,
+"Fanlu Township",
+"Chiayi County"
+],
+"嘉義縣水上鄉": [
+120.4147,
+23.4292,
+0.0236,
+"Shuishang Township",
+"Chiayi County"
+],
+"彰化縣員林市": [
+120.5931,
+23.9566,
+0.0177,
+"Yuanlin City",
+"Changhua County"
+],
+"高雄市小港區": [
+120.3526,
+22.5482,
+0.0206,
+"Xiaogang District",
+"Kaohsiung City"
+],
+"宜蘭縣蘇澳鎮": [
+121.8363,
+24.5565,
+0.0268,
+"Su'ao Township",
+"Yilan County"
+],
+"宜蘭縣五結鄉": [
+121.8061,
+24.6891,
+0.018,
+"Wujie Township",
+"Yilan County"
+],
+"宜蘭縣宜蘭市": [
+121.757,
+24.7503,
+0.0156,
+"Yilan City",
+"Yilan County"
+],
+"宜蘭縣壯圍鄉": [
+121.8018,
+24.7519,
+0.0178,
+"Zhuangwei Township",
+"Yilan County"
+],
+"連江縣南竿鄉": [
+119.9344,
+26.1554,
+0.0092,
+"Nangan Township",
+"Lienchiang County"
+],
+"連江縣莒光鄉": [
+119.975,
+25.9608,
+0.0044,
+"Juguang Township",
+"Lienchiang County"
+],
+"金門縣金寧鄉": [
+118.328,
+24.4572,
+0.0185,
+"Jinning Township",
+"Kinmen County"
+],
+"金門縣烏坵鄉": [
+119.4512,
+24.9922,
+0.0034,
+"Wuqiu Township",
+"Kinmen County"
+],
+"宜蘭縣羅東鎮": [
+121.7702,
+24.6789,
+0.0095,
+"Luodong Township",
+"Yilan County"
+],
+"宜蘭縣員山鄉": [
+121.6612,
+24.7421,
+0.0337,
+"Yuanshan Township",
+"Yilan County"
+],
+"宜蘭縣冬山鄉": [
+121.7603,
+24.6422,
+0.0246,
+"Dongshan Township",
+"Yilan County"
+],
+"宜蘭縣三星鄉": [
+121.6643,
+24.6678,
+0.0266,
+"Sanxing Township",
+"Yilan County"
+],
+"宜蘭縣大同鄉": [
+121.5153,
+24.5449,
+0.0786,
+"Datong Township",
+"Yilan County"
+],
+"新竹縣竹東鎮": [
+121.0753,
+24.7309,
+0.0207,
+"Zhudong Township",
+"Hsinchu County"
+],
+"新竹縣新埔鎮": [
+121.094,
+24.8414,
+0.0241,
+"Xinpu Township",
+"Hsinchu County"
+],
+"新竹縣關西鎮": [
+121.1866,
+24.7852,
+0.0317,
+"Guanxi Township",
+"Hsinchu County"
+],
+"新竹縣湖口鄉": [
+121.0517,
+24.8858,
+0.0216,
+"Hukou Township",
+"Hsinchu County"
+],
+"新竹縣芎林鄉": [
+121.1046,
+24.7658,
+0.0179,
+"Qionglin Township",
+"Hsinchu County"
+],
+"新竹縣橫山鄉": [
+121.147,
+24.7079,
+0.0229,
+"Hengshan Township",
+"Hsinchu County"
+],
+"新竹縣北埔鄉": [
+121.0643,
+24.6722,
+0.0207,
+"Beipu Township",
+"Hsinchu County"
+],
+"新竹縣尖石鄉": [
+121.2819,
+24.595,
+0.0648,
+"Jianshi Township",
+"Hsinchu County"
+],
+"新竹縣五峰鄉": [
+121.139,
+24.5782,
+0.0411,
+"Wufeng Township",
+"Hsinchu County"
+],
+"臺中市龍井區": [
+120.5243,
+24.2019,
+0.0204,
+"Longjing District",
+"Taichung City"
+],
+"臺中市大雅區": [
+120.6412,
+24.227,
+0.0162,
+"Daya District",
+"Taichung City"
+],
+"臺中市沙鹿區": [
+120.5838,
+24.2343,
+0.0179,
+"Shalu District",
+"Taichung City"
+],
+"臺中市梧棲區": [
+120.5235,
+24.2499,
+0.0163,
+"Wuqi District",
+"Taichung City"
+],
+"澎湖縣湖西鄉": [
+119.6449,
+23.578,
+0.0164,
+"Huxi Township",
+"Penghu County"
+],
+"苗栗縣苗栗市": [
+120.8112,
+24.5639,
+0.0174,
+"Miaoli City",
+"Miaoli County"
+],
+"苗栗縣卓蘭鎮": [
+120.8561,
+24.3254,
+0.0249,
+"Zhuolan Township",
+"Miaoli County"
+],
+"苗栗縣大湖鄉": [
+120.8631,
+24.3938,
+0.027,
+"Dahu Township",
+"Miaoli County"
+],
+"苗栗縣公館鄉": [
+120.8506,
+24.5026,
+0.024,
+"Gongguan Township",
+"Miaoli County"
+],
+"苗栗縣銅鑼鄉": [
+120.7992,
+24.456,
+0.025,
+"Tongluo Township",
+"Miaoli County"
+],
+"苗栗縣頭屋鄉": [
+120.8827,
+24.5736,
+0.0203,
+"Touwu Township",
+"Miaoli County"
+],
+"苗栗縣三義鄉": [
+120.7702,
+24.3809,
+0.0233,
+"Sanyi Township",
+"Miaoli County"
+],
+"苗栗縣西湖鄉": [
+120.7614,
+24.5416,
+0.0181,
+"Xihu Township",
+"Miaoli County"
+],
+"苗栗縣造橋鄉": [
+120.8695,
+24.6249,
+0.0197,
+"Zaoqiao Township",
+"Miaoli County"
+],
+"苗栗縣獅潭鄉": [
+120.9207,
+24.5199,
+0.0252,
+"Shitan Township",
+"Miaoli County"
+],
+"苗栗縣泰安鄉": [
+121.0683,
+24.4193,
+0.0695,
+"Tai'an Township",
+"Miaoli County"
+],
+"彰化縣彰化市": [
+120.5694,
+24.0754,
+0.0229,
+"Changhua City",
+"Changhua County"
+],
+"彰化縣和美鎮": [
+120.5112,
+24.1138,
+0.0175,
+"Hemei Township",
+"Changhua County"
+],
+"彰化縣線西鄉": [
+120.442,
+24.1377,
+0.0157,
+"Xianxi Township",
+"Changhua County"
+],
+"彰化縣伸港鄉": [
+120.474,
+24.1706,
+0.0194,
+"Shengang Township",
+"Changhua County"
+],
+"彰化縣秀水鄉": [
+120.5041,
+24.0326,
+0.0152,
+"Xiushui Township",
+"Changhua County"
+],
+"彰化縣花壇鄉": [
+120.5598,
+24.0302,
+0.0169,
+"Huatan Township",
+"Changhua County"
+],
+"彰化縣芬園鄉": [
+120.6295,
+24.0064,
+0.0175,
+"Fenyuan Township",
+"Changhua County"
+],
+"彰化縣溪湖鎮": [
+120.4832,
+23.9518,
+0.0157,
+"Xihu Township",
+"Changhua County"
+],
+"嘉義縣東石鄉": [
+120.174,
+23.469,
+0.0255,
+"Dongshi Township",
+"Chiayi County"
+],
+"彰化縣大村鄉": [
+120.5586,
+23.9922,
+0.0156,
+"Dacun Township",
+"Changhua County"
+],
+"彰化縣埔鹽鄉": [
+120.4594,
+23.9921,
+0.0177,
+"Puyan Township",
+"Changhua County"
+],
+"彰化縣埔心鄉": [
+120.5343,
+23.9529,
+0.0129,
+"Puxin Township",
+"Changhua County"
+],
+"彰化縣永靖鄉": [
+120.5416,
+23.9215,
+0.0127,
+"Yongjing Township",
+"Changhua County"
+],
+"彰化縣二水鄉": [
+120.6286,
+23.8093,
+0.0168,
+"Ershui Township",
+"Changhua County"
+],
+"彰化縣二林鎮": [
+120.4042,
+23.9163,
+0.0271,
+"Erlin Township",
+"Changhua County"
+],
+"彰化縣埤頭鄉": [
+120.4676,
+23.8824,
+0.0184,
+"Pitou Township",
+"Changhua County"
+],
+"彰化縣芳苑鄉": [
+120.3408,
+23.9579,
+0.0341,
+"Fangyuan Township",
+"Changhua County"
+],
+"彰化縣大城鄉": [
+120.2953,
+23.8594,
+0.0276,
+"Dacheng Township",
+"Changhua County"
+],
+"彰化縣竹塘鄉": [
+120.4137,
+23.8507,
+0.0183,
+"Zhutang Township",
+"Changhua County"
+],
+"彰化縣溪州鄉": [
+120.5225,
+23.8273,
+0.0235,
+"Xizhou Township",
+"Changhua County"
+],
+"南投縣南投市": [
+120.6788,
+23.9218,
+0.0239,
+"Nantou City",
+"Nantou County"
+],
+"南投縣埔里鎮": [
+120.9626,
+23.979,
+0.037,
+"Puli Township",
+"Nantou County"
+],
+"南投縣草屯鎮": [
+120.7321,
+23.9834,
+0.0288,
+"Caotun Township",
+"Nantou County"
+],
+"南投縣竹山鎮": [
+120.7101,
+23.6982,
+0.0454,
+"Zhushan Township",
+"Nantou County"
+],
+"南投縣集集鎮": [
+120.7853,
+23.8371,
+0.0178,
+"Jiji Township",
+"Nantou County"
+],
+"南投縣名間鄉": [
+120.6774,
+23.8512,
+0.0252,
+"Mingjian Township",
+"Nantou County"
+],
+"南投縣鹿谷鄉": [
+120.7815,
+23.7379,
+0.0338,
+"Lugu Township",
+"Nantou County"
+],
+"南投縣中寮鄉": [
+120.786,
+23.906,
+0.0339,
+"Zhongliao Township",
+"Nantou County"
+],
+"南投縣魚池鄉": [
+120.9257,
+23.8761,
+0.0315,
+"Yuchi Township",
+"Nantou County"
+],
+"南投縣國姓鄉": [
+120.8675,
+24.0313,
+0.0406,
+"Guoxing Township",
+"Nantou County"
+],
+"南投縣水里鄉": [
+120.8623,
+23.7963,
+0.0299,
+"Shuili Township",
+"Nantou County"
+],
+"南投縣信義鄉": [
+121.0214,
+23.6556,
+0.1065,
+"Xinyi Township",
+"Nantou County"
+],
+"南投縣仁愛鄉": [
+121.1445,
+24.0287,
+0.0987,
+"Ren'ai Township",
+"Nantou County"
+],
+"雲林縣斗六市": [
+120.5601,
+23.7066,
+0.027,
+"Douliu City",
+"Yunlin County"
+],
+"雲林縣斗南鎮": [
+120.4826,
+23.6708,
+0.0196,
+"Dounan Township",
+"Yunlin County"
+],
+"雲林縣虎尾鎮": [
+120.4293,
+23.7167,
+0.0233,
+"Huwei Township",
+"Yunlin County"
+],
+"雲林縣西螺鎮": [
+120.4581,
+23.7795,
+0.02,
+"Xiluo Township",
+"Yunlin County"
+],
+"雲林縣土庫鎮": [
+120.3647,
+23.6912,
+0.0196,
+"Tuku Township",
+"Yunlin County"
+],
+"雲林縣北港鎮": [
+120.294,
+23.5923,
+0.0182,
+"Beigang Township",
+"Yunlin County"
+],
+"雲林縣古坑鄉": [
+120.6117,
+23.6256,
+0.0364,
+"Gukeng Township",
+"Yunlin County"
+],
+"雲林縣大埤鄉": [
+120.4256,
+23.6457,
+0.0188,
+"Dabi Township",
+"Yunlin County"
+],
+"雲林縣莿桐鄉": [
+120.529,
+23.7698,
+0.0213,
+"Citong Township",
+"Yunlin County"
+],
+"雲林縣林內鄉": [
+120.6155,
+23.7559,
+0.0204,
+"Linnei Township",
+"Yunlin County"
+],
+"雲林縣二崙鄉": [
+120.3965,
+23.7927,
+0.022,
+"Erlun Township",
+"Yunlin County"
+],
+"雲林縣崙背鄉": [
+120.334,
+23.7786,
+0.0213,
+"Lunbei Township",
+"Yunlin County"
+],
+"雲林縣東勢鄉": [
+120.2564,
+23.6962,
+0.0192,
+"Dongshi Township",
+"Yunlin County"
+],
+"雲林縣褒忠鄉": [
+120.3116,
+23.7162,
+0.0169,
+"Baozhong Township",
+"Yunlin County"
+],
+"雲林縣元長鄉": [
+120.3279,
+23.6425,
+0.024,
+"Yuanchang Township",
+"Yunlin County"
+],
+"雲林縣水林鄉": [
+120.2353,
+23.5617,
+0.0241,
+"Shuilin Township",
+"Yunlin County"
+],
+"嘉義縣朴子市": [
+120.2538,
+23.4461,
+0.0199,
+"Puzi City",
+"Chiayi County"
+],
+"嘉義縣大林鎮": [
+120.4808,
+23.599,
+0.0227,
+"Dalin Township",
+"Chiayi County"
+],
+"嘉義縣民雄鄉": [
+120.4443,
+23.5427,
+0.026,
+"Minxiong Township",
+"Chiayi County"
+],
+"嘉義縣溪口鄉": [
+120.401,
+23.5936,
+0.0161,
+"Xikou Township",
+"Chiayi County"
+],
+"嘉義縣新港鄉": [
+120.3483,
+23.5459,
+0.023,
+"Xingang Township",
+"Chiayi County"
+],
+"嘉義縣六腳鄉": [
+120.2715,
+23.5103,
+0.0223,
+"Liujiao Township",
+"Chiayi County"
+],
+"嘉義縣義竹鄉": [
+120.2239,
+23.3458,
+0.025,
+"Yizhu Township",
+"Chiayi County"
+],
+"嘉義縣鹿草鄉": [
+120.3046,
+23.4082,
+0.0208,
+"Lucao Township",
+"Chiayi County"
+],
+"嘉義縣竹崎鄉": [
+120.5966,
+23.5038,
+0.0353,
+"Zhuqi Township",
+"Chiayi County"
+],
+"嘉義縣梅山鄉": [
+120.6388,
+23.5554,
+0.0308,
+"Meishan Township",
+"Chiayi County"
+],
+"嘉義縣大埔鄉": [
+120.5897,
+23.2886,
+0.0372,
+"Dapu Township",
+"Chiayi County"
+],
+"嘉義縣阿里山鄉": [
+120.7596,
+23.4409,
+0.061,
+"Alishan Township",
+"Chiayi County"
+],
+"屏東縣屏東市": [
+120.48,
+22.6648,
+0.0229,
+"Pingtung City",
+"Pingtung County"
+],
+"屏東縣潮州鎮": [
+120.5568,
+22.5365,
+0.0183,
+"Chaozhou Township",
+"Pingtung County"
+],
+"屏東縣長治鄉": [
+120.556,
+22.6947,
+0.019,
+"Changzhi Township",
+"Pingtung County"
+],
+"屏東縣麟洛鄉": [
+120.53,
+22.6489,
+0.0105,
+"Linluo Township",
+"Pingtung County"
+],
+"屏東縣九如鄉": [
+120.4845,
+22.7318,
+0.0185,
+"Jiuru Township",
+"Pingtung County"
+],
+"屏東縣里港鄉": [
+120.5061,
+22.7986,
+0.0235,
+"Ligang Township",
+"Pingtung County"
+],
+"屏東縣鹽埔鄉": [
+120.5694,
+22.7426,
+0.0216,
+"Yanpu Township",
+"Pingtung County"
+],
+"屏東縣高樹鄉": [
+120.6018,
+22.81,
+0.0273,
+"Gaoshu Township",
+"Pingtung County"
+],
+"屏東縣萬巒鄉": [
+120.6019,
+22.5825,
+0.0219,
+"Wanluan Township",
+"Pingtung County"
+],
+"屏東縣內埔鄉": [
+120.5888,
+22.6513,
+0.0247,
+"Neipu Township",
+"Pingtung County"
+],
+"屏東縣新埤鄉": [
+120.5846,
+22.4869,
+0.0212,
+"Xinpi Township",
+"Pingtung County"
+],
+"屏東縣崁頂鄉": [
+120.5007,
+22.5154,
+0.0141,
+"Kanding Township",
+"Pingtung County"
+],
+"屏東縣南州鄉": [
+120.518,
+22.4799,
+0.0122,
+"Nanzhou Township",
+"Pingtung County"
+],
+"屏東縣琉球鄉": [
+120.3711,
+22.3402,
+0.0074,
+"Liuqiu Township",
+"Pingtung County"
+],
+"屏東縣三地門鄉": [
+120.6865,
+22.798,
+0.0384,
+"Sandimen Township",
+"Pingtung County"
+],
+"屏東縣霧臺鄉": [
+120.8008,
+22.76,
+0.0491,
+"Wutai Township",
+"Pingtung County"
+],
+"屏東縣瑪家鄉": [
+120.6799,
+22.6712,
+0.0221,
+"Majia Township",
+"Pingtung County"
+],
+"屏東縣泰武鄉": [
+120.6918,
+22.6042,
+0.0313,
+"Taiwu Township",
+"Pingtung County"
+],
+"屏東縣來義鄉": [
+120.6857,
+22.5017,
+0.0358,
+"Laiyi Township",
+"Pingtung County"
+],
+"屏東縣春日鄉": [
+120.6976,
+22.4041,
+0.035,
+"Chunri Township",
+"Pingtung County"
+],
+"屏東縣獅子鄉": [
+120.7357,
+22.2609,
+0.0497,
+"Shizi Township",
+"Pingtung County"
+],
+"臺東縣鹿野鄉": [
+121.1571,
+22.9519,
+0.0251,
+"Luye Township",
+"Taitung County"
+],
+"臺東縣池上鄉": [
+121.2185,
+23.0926,
+0.0251,
+"Chishang Township",
+"Taitung County"
+],
+"臺東縣延平鄉": [
+120.9835,
+22.9035,
+0.0617,
+"Yanping Township",
+"Taitung County"
+],
+"花蓮縣光復鄉": [
+121.4353,
+23.6465,
+0.0325,
+"Guangfu Township",
+"Hualien County"
+],
+"花蓮縣瑞穗鄉": [
+121.4074,
+23.5157,
+0.0351,
+"Ruisui Township",
+"Hualien County"
+],
+"花蓮縣富里鄉": [
+121.2981,
+23.1968,
+0.037,
+"Fuli Township",
+"Hualien County"
+],
+"澎湖縣馬公市": [
+119.5904,
+23.5494,
+0.016,
+"Magong City",
+"Penghu County"
+],
+"澎湖縣白沙鄉": [
+119.5883,
+23.6527,
+0.0111,
+"Baisha Township",
+"Penghu County"
+],
+"澎湖縣西嶼鄉": [
+119.5092,
+23.6059,
+0.0124,
+"Xiyu Township",
+"Penghu County"
+],
+"澎湖縣望安鄉": [
+119.5009,
+23.3723,
+0.0077,
+"Wang'an Township",
+"Penghu County"
+],
+"澎湖縣七美鄉": [
+119.4295,
+23.2083,
+0.0077,
+"Qimei Township",
+"Penghu County"
+],
+"基隆市暖暖區": [
+121.7447,
+25.081,
+0.0136,
+"Nuannuan District",
+"Keelung City"
+],
+"臺北市大安區": [
+121.5434,
+25.0269,
+0.0095,
+"Da'an District",
+"Taipei City"
+],
+"臺北市文山區": [
+121.574,
+24.9887,
+0.0159,
+"Wenshan District",
+"Taipei City"
+],
+"高雄市鹽埕區": [
+120.2844,
+22.6239,
+0.0036,
+"Yancheng District",
+"Kaohsiung City"
+],
+"高雄市新興區": [
+120.3067,
+22.63,
+0.0045,
+"Xinxing District",
+"Kaohsiung City"
+],
+"高雄市前金區": [
+120.2945,
+22.6271,
+0.0039,
+"Qianjin District",
+"Kaohsiung City"
+],
+"高雄市前鎮區": [
+120.3125,
+22.5924,
+0.0129,
+"Qianzhen District",
+"Kaohsiung City"
+],
+"宜蘭縣頭城鎮": [
+121.8431,
+24.9026,
+0.0274,
+"Toucheng Township",
+"Yilan County"
+],
+"宜蘭縣南澳鄉": [
+121.666,
+24.4413,
+0.0756,
+"Nan'ao Township",
+"Yilan County"
+],
+"新竹縣竹北市": [
+120.9941,
+24.8385,
+0.0201,
+"Zhubei City",
+"Hsinchu County"
+],
+"新竹縣新豐鄉": [
+120.9947,
+24.9075,
+0.02,
+"Xinfeng Township",
+"Hsinchu County"
+],
+"苗栗縣苑裡鎮": [
+120.6879,
+24.4115,
+0.0236,
+"Yuanli Township",
+"Miaoli County"
+],
+"苗栗縣通霄鎮": [
+120.7137,
+24.4861,
+0.0302,
+"Tongxiao Township",
+"Miaoli County"
+],
+"苗栗縣竹南鎮": [
+120.876,
+24.6992,
+0.0183,
+"Zhunan Township",
+"Miaoli County"
+],
+"苗栗縣後龍鎮": [
+120.779,
+24.6172,
+0.0263,
+"Houlong Township",
+"Miaoli County"
+],
+"彰化縣鹿港鎮": [
+120.4264,
+24.0841,
+0.0258,
+"Lukang Township",
+"Changhua County"
+],
+"彰化縣福興鄉": [
+120.4228,
+24.033,
+0.0216,
+"Fuxing Township",
+"Changhua County"
+],
+"雲林縣臺西鄉": [
+120.1998,
+23.7167,
+0.0235,
+"Taixi Township",
+"Yunlin County"
+],
+"雲林縣四湖鄉": [
+120.1938,
+23.6463,
+0.0272,
+"Sihu Township",
+"Yunlin County"
+],
+"雲林縣口湖鄉": [
+120.1713,
+23.5735,
+0.024,
+"Kouhu Township",
+"Yunlin County"
+],
+"嘉義縣布袋鎮": [
+120.1763,
+23.3751,
+0.0251,
+"Budai Township",
+"Chiayi County"
+],
+"屏東縣東港鎮": [
+120.4737,
+22.4614,
+0.0156,
+"Donggang Township",
+"Pingtung County"
+],
+"屏東縣枋寮鄉": [
+120.5968,
+22.4028,
+0.0218,
+"Fangliao Township",
+"Pingtung County"
+],
+"屏東縣新園鄉": [
+120.4497,
+22.5161,
+0.0189,
+"Xinyuan Township",
+"Pingtung County"
+],
+"屏東縣林邊鄉": [
+120.5113,
+22.4401,
+0.0116,
+"Linbian Township",
+"Pingtung County"
+],
+"屏東縣車城鄉": [
+120.7426,
+22.0794,
+0.0217,
+"Checheng Township",
+"Pingtung County"
+],
+"屏東縣滿州鄉": [
+120.844,
+22.0493,
+0.0343,
+"Manzhou Township",
+"Pingtung County"
+],
+"屏東縣枋山鄉": [
+120.6579,
+22.267,
+0.0119,
+"Fangshan Township",
+"Pingtung County"
+],
+"屏東縣牡丹鄉": [
+120.8175,
+22.1555,
+0.0371,
+"Mudan Township",
+"Pingtung County"
+],
+"臺東縣臺東市": [
+121.1105,
+22.7517,
+0.0299,
+"Taitung City",
+"Taitung County"
+],
+"臺東縣卑南鄉": [
+121.0016,
+22.765,
+0.058,
+"Beinan Township",
+"Taitung County"
+],
+"臺東縣東河鄉": [
+121.2518,
+22.9798,
+0.0414,
+"Donghe Township",
+"Taitung County"
+],
+"花蓮縣吉安鄉": [
+121.5648,
+23.9555,
+0.0224,
+"Ji'an Township",
+"Hualien County"
+],
+"花蓮縣壽豐鄉": [
+121.5345,
+23.8449,
+0.0407,
+"Shoufeng Township",
+"Hualien County"
+],
+"花蓮縣秀林鄉": [
+121.481,
+24.1238,
+0.1139,
+"Xiulin Township",
+"Hualien County"
+],
+"高雄市楠梓區": [
+120.3003,
+22.7208,
+0.015,
+"Nanzi District",
+"Kaohsiung City"
+],
+"高雄市鳳山區": [
+120.3555,
+22.6139,
+0.0149,
+"Fengshan District",
+"Kaohsiung City"
+],
+"高雄市大寮區": [
+120.4111,
+22.5929,
+0.0235,
+"Daliao District",
+"Kaohsiung City"
+],
+"高雄市大樹區": [
+120.4254,
+22.7111,
+0.0231,
+"Dashu District",
+"Kaohsiung City"
+],
+"高雄市大社區": [
+120.3708,
+22.7399,
+0.0142,
+"Dashe District",
+"Kaohsiung City"
+],
+"高雄市仁武區": [
+120.3605,
+22.7013,
+0.0173,
+"Renwu District",
+"Kaohsiung City"
+],
+"高雄市鳥松區": [
+120.3728,
+22.6626,
+0.014,
+"Niaosong District",
+"Kaohsiung City"
+],
+"高雄市岡山區": [
+120.2979,
+22.8052,
+0.0198,
+"Gangshan District",
+"Kaohsiung City"
+],
+"高雄市橋頭區": [
+120.3006,
+22.7526,
+0.0139,
+"Qiaotou District",
+"Kaohsiung City"
+],
+"高雄市燕巢區": [
+120.3708,
+22.7878,
+0.0232,
+"Yanchao District",
+"Kaohsiung City"
+],
+"高雄市田寮區": [
+120.3959,
+22.864,
+0.0267,
+"Tianliao District",
+"Kaohsiung City"
+],
+"高雄市阿蓮區": [
+120.3211,
+22.8703,
+0.0166,
+"Alian District",
+"Kaohsiung City"
+],
+"高雄市路竹區": [
+120.266,
+22.8573,
+0.02,
+"Luzhu District",
+"Kaohsiung City"
+],
+"高雄市湖內區": [
+120.2259,
+22.8933,
+0.0131,
+"Hunei District",
+"Kaohsiung City"
+],
+"高雄市旗山區": [
+120.4754,
+22.8651,
+0.0274,
+"Qishan District",
+"Kaohsiung City"
+],
+"高雄市美濃區": [
+120.5635,
+22.9002,
+0.0306,
+"Meinong District",
+"Kaohsiung City"
+],
+"高雄市六龜區": [
+120.6579,
+23.0089,
+0.0378,
+"Liugui District",
+"Kaohsiung City"
+],
+"高雄市甲仙區": [
+120.6233,
+23.1167,
+0.0313,
+"Jiaxian District",
+"Kaohsiung City"
+],
+"高雄市杉林區": [
+120.5622,
+22.9971,
+0.0287,
+"Shanlin District",
+"Kaohsiung City"
+],
+"高雄市內門區": [
+120.4718,
+22.9566,
+0.0274,
+"Neimen District",
+"Kaohsiung City"
+],
+"高雄市茂林區": [
+120.7524,
+22.92,
+0.0437,
+"Maolin District",
+"Kaohsiung City"
+],
+"高雄市桃源區": [
+120.8525,
+23.2252,
+0.0877,
+"Taoyuan District",
+"Kaohsiung City"
+],
+"高雄市那瑪夏區": [
+120.7211,
+23.2634,
+0.037,
+"Namaxia District",
+"Kaohsiung City"
+],
+"新北市永和區": [
+121.5168,
+25.0082,
+0.007,
+"Yonghe District",
+"New Taipei City"
+],
+"新北市新店區": [
+121.5316,
+24.9305,
+0.0312,
+"Xindian District",
+"New Taipei City"
+],
+"新北市土城區": [
+121.4457,
+24.9644,
+0.0155,
+"Tucheng District",
+"New Taipei City"
+],
+"新北市蘆洲區": [
+121.4713,
+25.0894,
+0.0079,
+"Luzhou District",
+"New Taipei City"
+],
+"新北市五股區": [
+121.4332,
+25.0963,
+0.0166,
+"Wugu District",
+"New Taipei City"
+],
+"新北市坪林區": [
+121.7242,
+24.9111,
+0.0368,
+"Pinglin District",
+"New Taipei City"
+],
+"新北市平溪區": [
+121.7579,
+25.0262,
+0.0239,
+"Pingxi District",
+"New Taipei City"
+],
+"新北市烏來區": [
+121.5415,
+24.7883,
+0.0518,
+"Wulai District",
+"New Taipei City"
+],
+"臺中市豐原區": [
+120.7376,
+24.2501,
+0.0182,
+"Fengyuan District",
+"Taichung City"
+],
+"臺中市東勢區": [
+120.8401,
+24.2497,
+0.0294,
+"Dongshi District",
+"Taichung City"
+],
+"臺中市后里區": [
+120.7146,
+24.3097,
+0.0214,
+"Houli District",
+"Taichung City"
+],
+"臺中市神岡區": [
+120.6734,
+24.2658,
+0.0171,
+"Shengang District",
+"Taichung City"
+],
+"臺中市新社區": [
+120.8313,
+24.1778,
+0.0256,
+"Xinshe District",
+"Taichung City"
+],
+"臺中市石岡區": [
+120.7904,
+24.265,
+0.0119,
+"Shigang District",
+"Taichung City"
+],
+"臺中市外埔區": [
+120.665,
+24.3356,
+0.0184,
+"Waipu District",
+"Taichung City"
+],
+"臺中市大肚區": [
+120.5543,
+24.1448,
+0.0175,
+"Dadu District",
+"Taichung City"
+],
+"臺中市和平區": [
+121.1407,
+24.276,
+0.0898,
+"Heping District",
+"Taichung City"
+],
+"臺南市新營區": [
+120.2954,
+23.3017,
+0.0175,
+"Xinying District",
+"Tainan City"
+],
+"臺南市鹽水區": [
+120.2483,
+23.2981,
+0.0202,
+"Yanshui District",
+"Tainan City"
+],
+"臺南市白河區": [
+120.4579,
+23.3514,
+0.0319,
+"Baihe District",
+"Tainan City"
+],
+"臺南市後壁區": [
+120.3485,
+23.3621,
+0.024,
+"Houbi District",
+"Tainan City"
+],
+"臺南市麻豆區": [
+120.2413,
+23.1826,
+0.0209,
+"Madou District",
+"Tainan City"
+],
+"臺南市下營區": [
+120.2648,
+23.2312,
+0.0163,
+"Xiaying District",
+"Tainan City"
+],
+"臺南市六甲區": [
+120.38,
+23.2274,
+0.023,
+"Liujia District",
+"Tainan City"
+],
+"臺南市官田區": [
+120.348,
+23.1911,
+0.024,
+"Guantian District",
+"Tainan City"
+],
+"臺南市大內區": [
+120.3988,
+23.1449,
+0.0237,
+"Danei District",
+"Tainan City"
+],
+"臺南市佳里區": [
+120.1786,
+23.1671,
+0.0176,
+"Jiali District",
+"Tainan City"
+],
+"臺南市學甲區": [
+120.1842,
+23.2523,
+0.0208,
+"Xuejia District",
+"Tainan City"
+],
+"臺南市西港區": [
+120.2002,
+23.125,
+0.0163,
+"Xigang District",
+"Tainan City"
+],
+"臺南市新化區": [
+120.3358,
+23.034,
+0.0222,
+"Xinhua District",
+"Tainan City"
+],
+"臺南市新市區": [
+120.2924,
+23.0833,
+0.02,
+"Xinshi District",
+"Tainan City"
+],
+"臺南市安定區": [
+120.2296,
+23.0998,
+0.0159,
+"Anding District",
+"Tainan City"
+],
+"臺南市玉井區": [
+120.461,
+23.1149,
+0.0244,
+"Yujing District",
+"Tainan City"
+],
+"臺南市楠西區": [
+120.517,
+23.179,
+0.0294,
+"Nanxi District",
+"Tainan City"
+],
+"臺南市南化區": [
+120.5442,
+23.1152,
+0.0369,
+"Nanhua District",
+"Tainan City"
+],
+"臺南市左鎮區": [
+120.4124,
+23.0262,
+0.024,
+"Zuozhen District",
+"Tainan City"
+],
+"臺南市仁德區": [
+120.2419,
+22.9414,
+0.02,
+"Rende District",
+"Tainan City"
+],
+"臺南市歸仁區": [
+120.2931,
+22.9469,
+0.0209,
+"Guiren District",
+"Tainan City"
+],
+"臺南市關廟區": [
+120.3343,
+22.9559,
+0.0206,
+"Guanmiao District",
+"Tainan City"
+],
+"臺南市龍崎區": [
+120.387,
+22.9549,
+0.0222,
+"Longqi District",
+"Tainan City"
+],
+"臺南市永康區": [
+120.2543,
+23.0274,
+0.018,
+"Yongkang District",
+"Tainan City"
+],
+"臺南市北區": [
+120.2059,
+23.0101,
+0.0088,
+"North District",
+"Tainan City"
+],
+"高雄市林園區": [
+120.3982,
+22.5052,
+0.0168,
+"Linyuan District",
+"Kaohsiung City"
+],
+"高雄市茄萣區": [
+120.1979,
+22.8822,
+0.0116,
+"Qieding District",
+"Kaohsiung City"
+],
+"高雄市永安區": [
+120.2257,
+22.8219,
+0.0146,
+"Yong'an District",
+"Kaohsiung City"
+],
+"高雄市彌陀區": [
+120.2394,
+22.7795,
+0.0108,
+"Mituo District",
+"Kaohsiung City"
+],
+"高雄市梓官區": [
+120.2593,
+22.7482,
+0.0097,
+"Ziguan District",
+"Kaohsiung City"
+],
+"新北市淡水區": [
+121.4634,
+25.1895,
+0.0243,
+"Tamsui District",
+"New Taipei City"
+],
+"新北市瑞芳區": [
+121.8236,
+25.0985,
+0.0241,
+"Ruifang District",
+"New Taipei City"
+],
+"新北市林口區": [
+121.3525,
+25.1004,
+0.0209,
+"Linkou District",
+"New Taipei City"
+],
+"新北市三芝區": [
+121.5148,
+25.2321,
+0.0233,
+"Sanzhi District",
+"New Taipei City"
+],
+"新北市八里區": [
+121.4129,
+25.1382,
+0.0179,
+"Bali District",
+"New Taipei City"
+],
+"臺中市大甲區": [
+120.636,
+24.3781,
+0.0218,
+"Dajia District",
+"Taichung City"
+],
+"臺中市大安區": [
+120.5901,
+24.3646,
+0.0169,
+"Da'an District",
+"Taichung City"
+],
+"臺南市北門區": [
+120.1256,
+23.2786,
+0.0227,
+"Beimen District",
+"Tainan City"
+],
+"臺南市安南區": [
+120.1526,
+23.0488,
+0.0305,
+"Annan District",
+"Tainan City"
+],
+"桃園市蘆竹區": [
+121.2831,
+25.061,
+0.0246,
+"Luzhu District",
+"Taoyuan City"
+],
+"桃園市龜山區": [
+121.3569,
+25.0243,
+0.024,
+"Guishan District",
+"Taoyuan City"
+],
+"桃園市復興區": [
+121.3755,
+24.7296,
+0.052,
+"Fuxing District",
+"Taoyuan City"
+],
+"嘉義市東區": [
+120.471,
+23.4815,
+0.0154,
+"East District",
+"Chiayi City"
+],
+"嘉義市西區": [
+120.4249,
+23.4796,
+0.0154,
+"West District",
+"Chiayi City"
+],
+"臺東縣達仁鄉": [
+120.8353,
+22.3846,
+0.0503,
+"Daren Township",
+"Taitung County"
+],
+"臺東縣大武鄉": [
+120.8982,
+22.3829,
+0.0223,
+"Dawu Township",
+"Taitung County"
+],
+"臺東縣關山鎮": [
+121.1765,
+23.0378,
+0.0219,
+"Guanshan Township",
+"Taitung County"
+],
+"臺東縣海端鄉": [
+121.0176,
+23.1149,
+0.0842,
+"Haiduan Township",
+"Taitung County"
+],
+"新竹市北區": [
+120.9462,
+24.8256,
+0.0138,
+"North District",
+"Hsinchu City"
+],
+"新竹市香山區": [
+120.9225,
+24.7715,
+0.0231,
+"Xiangshan District",
+"Hsinchu City"
+],
+"宜蘭縣礁溪鄉": [
+121.7347,
+24.8115,
+0.0284,
+"Jiaoxi Township",
+"Yilan County"
+],
+"花蓮縣玉里鎮": [
+121.3608,
+23.3717,
+0.041,
+"Yuli Township",
+"Hualien County"
+],
+"花蓮縣卓溪鄉": [
+121.18,
+23.3903,
+0.0912,
+"Zhuoxi Township",
+"Hualien County"
+],
+"苗栗縣頭份市": [
+120.919,
+24.6764,
+0.0206,
+"Toufen City",
+"Miaoli County"
+],
+"臺中市清水區": [
+120.5772,
+24.2937,
+0.0254,
+"Qingshui District",
+"Taichung City"
+],
+"臺南市南區": [
+120.1899,
+22.9557,
+0.0149,
+"South District",
+"Tainan City"
+],
+"臺南市東區": [
+120.2282,
+22.9819,
+0.0101,
+"East District",
+"Tainan City"
+],
+"臺南市安平區": [
+120.1642,
+22.9898,
+0.0095,
+"Anping District",
+"Tainan City"
+],
+"臺南市中西區": [
+120.1935,
+22.9953,
+0.0071,
+"West Central District",
+"Tainan City"
+],
+"桃園市大溪區": [
+121.2963,
+24.868,
+0.0291,
+"Daxi District",
+"Taoyuan City"
+],
+"桃園市八德區": [
+121.2913,
+24.9497,
+0.0165,
+"Bade District",
+"Taoyuan City"
+],
+"桃園市桃園區": [
+121.2997,
+25.0005,
+0.0166,
+"Taoyuan District",
+"Taoyuan City"
+],
+"桃園市大園區": [
+121.2112,
+25.0651,
+0.0269,
+"Dayuan District",
+"Taoyuan City"
+],
+"桃園市楊梅區": [
+121.1292,
+24.9183,
+0.0269,
+"Yangmei District",
+"Taoyuan City"
+],
+"基隆市七堵區": [
+121.6836,
+25.1097,
+0.0213,
+"Qidu District",
+"Keelung City"
+],
+"基隆市仁愛區": [
+121.7434,
+25.12,
+0.0061,
+"Ren'ai District",
+"Keelung City"
+],
+"基隆市信義區": [
+121.7728,
+25.1257,
+0.0092,
+"Xinyi District",
+"Keelung City"
+],
+"基隆市中正區": [
+121.7763,
+25.1436,
+0.01,
+"Zhongzheng District",
+"Keelung City"
+],
+"基隆市中山區": [
+121.7329,
+25.15,
+0.0094,
+"Zhongshan District",
+"Keelung City"
+],
+"基隆市安樂區": [
+121.7079,
+25.1417,
+0.0122,
+"Anle District",
+"Keelung City"
+],
+"新北市三峽區": [
+121.4163,
+24.8822,
+0.039,
+"Sanxia District",
+"New Taipei City"
+],
+"新北市鶯歌區": [
+121.3466,
+24.9567,
+0.0133,
+"Yingge District",
+"New Taipei City"
+],
+"新北市中和區": [
+121.4942,
+24.991,
+0.0125,
+"Zhonghe District",
+"New Taipei City"
+],
+"新北市樹林區": [
+121.4011,
+24.9799,
+0.016,
+"Shulin District",
+"New Taipei City"
+],
+"新北市深坑區": [
+121.62,
+24.9977,
+0.013,
+"Shenkeng District",
+"New Taipei City"
+],
+"新北市板橋區": [
+121.4577,
+25.0117,
+0.0131,
+"Banqiao District",
+"New Taipei City"
+],
+"新北市石碇區": [
+121.6472,
+24.9473,
+0.0338,
+"Shiding District",
+"New Taipei City"
+],
+"新北市新莊區": [
+121.4368,
+25.0359,
+0.0129,
+"Xinzhuang District",
+"New Taipei City"
+],
+"新北市泰山區": [
+121.4163,
+25.0556,
+0.0121,
+"Taishan District",
+"New Taipei City"
+],
+"新北市三重區": [
+121.4872,
+25.0631,
+0.012,
+"Sanchong District",
+"New Taipei City"
+],
+"新北市雙溪區": [
+121.8328,
+24.9969,
+0.0342,
+"Shuangxi District",
+"New Taipei City"
+],
+"新北市貢寮區": [
+121.9191,
+25.0257,
+0.0286,
+"Gongliao District",
+"New Taipei City"
+],
+"新北市汐止區": [
+121.6547,
+25.0734,
+0.024,
+"Xizhi District",
+"New Taipei City"
+],
+"新北市萬里區": [
+121.6444,
+25.176,
+0.0226,
+"Wanli District",
+"New Taipei City"
+],
+"新北市金山區": [
+121.6056,
+25.2176,
+0.0196,
+"Jinshan District",
+"New Taipei City"
+],
+"新北市石門區": [
+121.5693,
+25.2656,
+0.0207,
+"Shimen District",
+"New Taipei City"
+],
+"高雄市苓雅區": [
+120.3201,
+22.6234,
+0.0081,
+"Lingya District",
+"Kaohsiung City"
+],
+"高雄市三民區": [
+120.3179,
+22.6499,
+0.0116,
+"Sanmin District",
+"Kaohsiung City"
+],
+"桃園市新屋區": [
+121.0662,
+24.9727,
+0.0268,
+"Xinwu District",
+"Taoyuan City"
+],
+"桃園市觀音區": [
+121.1142,
+25.0275,
+0.0278,
+"Guanyin District",
+"Taoyuan City"
+],
+"連江縣北竿鄉": [
+119.9882,
+26.2205,
+0.0075,
+"Beigan Township",
+"Lienchiang County"
+],
+"連江縣東引鄉": [
+120.4903,
+26.3696,
+0.006,
+"Dongyin Township",
+"Lienchiang County"
+],
+"金門縣烈嶼鄉": [
+118.2413,
+24.433,
+0.0125,
+"Lieyu Township",
+"Kinmen County"
+],
+"高雄市旗津區": [
+120.2891,
+22.5829,
+0.0101,
+"Qijin District",
+"Kaohsiung City"
+],
+"臺東縣長濱鄉": [
+121.4264,
+23.3345,
+0.0346,
+"Changbin Township",
+"Taitung County"
+],
+"花蓮縣豐濱鄉": [
+121.4947,
+23.5855,
+0.0357,
+"Fengbin Township",
+"Hualien County"
+],
+"臺中市霧峰區": [
+120.7201,
+24.0435,
+0.0277,
+"Wufeng District",
+"Taichung City"
+],
+"臺中市大里區": [
+120.6927,
+24.096,
+0.0152,
+"Dali District",
+"Taichung City"
+],
+"臺中市南區": [
+120.6645,
+24.1212,
+0.0079,
+"South District",
+"Taichung City"
+],
+"臺中市烏日區": [
+120.6293,
+24.084,
+0.0184,
+"Wuri District",
+"Taichung City"
+],
+"臺中市中區": [
+120.6806,
+24.1417,
+0.0027,
+"Central District",
+"Taichung City"
+],
+"臺中市西區": [
+120.6647,
+24.1439,
+0.0071,
+"West District",
+"Taichung City"
+],
+"臺中市南屯區": [
+120.6179,
+24.1416,
+0.0156,
+"Nantun District",
+"Taichung City"
+],
+"臺中市北區": [
+120.6806,
+24.1588,
+0.0078,
+"North District",
+"Taichung City"
+],
+"臺中市西屯區": [
+120.6267,
+24.1831,
+0.0179,
+"Xitun District",
+"Taichung City"
+],
+"臺中市北屯區": [
+120.7361,
+24.1841,
+0.0222,
+"Beitun District",
+"Taichung City"
+],
+"臺中市潭子區": [
+120.7111,
+24.2119,
+0.0144,
+"Tanzi District",
+"Taichung City"
+],
+"臺北市信義區": [
+121.5716,
+25.0307,
+0.0095,
+"Xinyi District",
+"Taipei City"
+],
+"臺北市萬華區": [
+121.4973,
+25.0294,
+0.0077,
+"Wanhua District",
+"Taipei City"
+],
+"臺北市中正區": [
+121.5198,
+25.0325,
+0.0077,
+"Zhongzheng District",
+"Taipei City"
+],
+"臺北市南港區": [
+121.6097,
+25.0361,
+0.0133,
+"Nangang District",
+"Taipei City"
+],
+"臺北市松山區": [
+121.5577,
+25.0598,
+0.0084,
+"Songshan District",
+"Taipei City"
+],
+"臺北市大同區": [
+121.5132,
+25.064,
+0.0062,
+"Datong District",
+"Taipei City"
+],
+"臺北市中山區": [
+121.5383,
+25.0698,
+0.0106,
+"Zhongshan District",
+"Taipei City"
+],
+"臺北市內湖區": [
+121.5924,
+25.0838,
+0.0161,
+"Neihu District",
+"Taipei City"
+],
+"臺北市士林區": [
+121.5509,
+25.1256,
+0.0224,
+"Shilin District",
+"Taipei City"
+],
+"臺北市北投區": [
+121.5178,
+25.1482,
+0.0216,
+"Beitou District",
+"Taipei City"
+],
+"花蓮縣花蓮市": [
+121.6087,
+23.9963,
+0.0157,
+"Hualien City",
+"Hualien County"
+],
+"花蓮縣新城鄉": [
+121.6141,
+24.0562,
+0.0153,
+"Xincheng Township",
+"Hualien County"
+],
+"臺南市善化區": [
+120.2988,
+23.1404,
+0.0206,
+"Shanhua District",
+"Tainan City"
+],
+"臺南市山上區": [
+120.371,
+23.097,
+0.0148,
+"Shanshang District",
+"Tainan City"
+],
+"彰化縣北斗鎮": [
+120.5331,
+23.8677,
+0.0126,
+"Beidou Township",
+"Changhua County"
+],
+"彰化縣田尾鄉": [
+120.5223,
+23.9007,
+0.014,
+"Tianwei Township",
+"Changhua County"
+],
+"金門縣金城鎮": [
+118.3134,
+24.4129,
+0.0134,
+"Jincheng Township",
+"Kinmen County"
+],
+"金門縣金沙鎮": [
+118.4204,
+24.488,
+0.0208,
+"Jinsha Township",
+"Kinmen County"
+],
+"金門縣金湖鎮": [
+118.4169,
+24.4433,
+0.0183,
+"Jinhu Township",
+"Kinmen County"
+],
+"臺南市柳營區": [
+120.355,
+23.269,
+0.0221,
+"Liuying District",
+"Tainan City"
+],
+"臺南市東山區": [
+120.4442,
+23.2784,
+0.0314,
+"Dongshan District",
+"Tainan City"
+],
+"臺南市七股區": [
+120.0992,
+23.1231,
+0.0336,
+"Qigu District",
+"Tainan City"
+],
+"臺南市將軍區": [
+120.127,
+23.2086,
+0.0195,
+"Jiangjun District",
+"Tainan City"
+],
+"高雄市鼓山區": [
+120.2741,
+22.6481,
+0.0132,
+"Gushan District",
+"Kaohsiung City"
+],
+"高雄市左營區": [
+120.292,
+22.685,
+0.0134,
+"Zuoying District",
+"Kaohsiung City"
+],
+"臺東縣金峰鄉": [
+120.8571,
+22.5817,
+0.0553,
+"Jinfeng Township",
+"Taitung County"
+],
+"臺東縣太麻里鄉": [
+120.98,
+22.5914,
+0.0286,
+"Taimali Township",
+"Taitung County"
+],
+"桃園市中壢區": [
+121.2147,
+24.98,
+0.0248,
+"Zhongli District",
+"Taoyuan City"
+],
+"新竹市東區": [
+120.9926,
+24.7904,
+0.0166,
+"East District",
+"Hsinchu City"
+],
+"新竹縣寶山鄉": [
+120.9992,
+24.737,
+0.0227,
+"Baoshan Township",
+"Hsinchu County"
+],
+"屏東縣恆春鎮": [
+120.7637,
+21.9846,
+0.0333,
+"Hengchun Township",
+"Pingtung County"
+],
+"臺中市東區": [
+120.6971,
+24.1373,
+0.0073,
+"East District",
+"Taichung City"
+],
+"臺中市太平區": [
+120.7734,
+24.1149,
+0.031,
+"Taiping District",
+"Taichung City"
+],
+"花蓮縣萬榮鄉": [
+121.3186,
+23.7264,
+0.0725,
+"Wanrong Township",
+"Hualien County"
+],
+"花蓮縣鳳林鎮": [
+121.4685,
+23.7429,
+0.0308,
+"Fenglin Township",
+"Hualien County"
+],
+"桃園市平鎮區": [
+121.214,
+24.9213,
+0.0187,
+"Pingzhen District",
+"Taoyuan City"
+],
+"桃園市龍潭區": [
+121.2118,
+24.8508,
+0.0247,
+"Longtan District",
+"Taoyuan City"
+]
+}
