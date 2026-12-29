@@ -6,7 +6,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 from statistics import median
 
-from . import metrics as M, publish
+from . import factset, metrics as M, publish
 from .db import ROOT
 from .metrics import dec
 from .normalize import point
@@ -102,6 +102,8 @@ def build(con, snap):
                 lost=sum('lo' not in r for r in rows))
     if snap['cls'] == 'official':
         A.update(rotation(con, snap, allow, {i['id']: i['n'] for i in inds}))
+    if snap['cls'] == 'official':
+        factset.merge(A)                                 # 使用者 2026-12-29 確認合約允許公開顯示與批量匯出
     if snap['profile'] == 'internal' and snap['cls'] == 'official' and (ROOT / 'data/lseg.sqlite').exists():
         from . import lseg                               # 選用：Refinitiv 只進內部版，公開站的程式庫沒有這個模組
         return lseg.merge(A)

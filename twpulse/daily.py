@@ -2,6 +2,7 @@
 
 退出碼：0 兩市場到齊　10 已發布但為暫定　20 偵測到異常、未發布　30 必要來源抓不到、未發布
 """
+import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -79,15 +80,22 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
         code = 30
         st['problems'].append('必要來源抓不到：' + '、'.join(f'{k} {NAMES[k]}' for k in lost))
     days = {v: con.execute("SELECT MAX(trade_day) FROM arrival WHERE venue=? AND dataset='quote'", (v,)).fetchone()[0] for v in ('TWSE', 'TPEX')}
-    if not code and days['TWSE'] != days['TPEX']:
-        code = 30
-        st['problems'].append(f'兩市場行情日期不同：上市 {days["TWSE"]}、上櫃 {days["TPEX"]}')
+    day = None
+    if not code and days['TWSE'] != days['TPEX']:        # 上櫃通常先到。用兩市場都到齊的那天發布，不混日期，也不擋住其他新資料
+        both = f'上市 {days["TWSE"]}、上櫃 {days["TPEX"]}'
+        day = con.execute("""SELECT MAX(trade_day) FROM arrival a WHERE dataset='quote' AND venue='TWSE'
+                             AND EXISTS(SELECT 1 FROM arrival b WHERE b.dataset='quote' AND b.venue='TPEX' AND b.trade_day=a.trade_day)""").fetchone()[0] if all(days.values()) else None
+        if not day or (dt.date.fromisoformat(max(days.values())) - dt.date.fromisoformat(day)).days > 5:
+            code = 30
+            st['problems'].append(f'兩市場行情日期不同：{both}')
+        else:
+            log(f'  兩市場行情日期不同：{both}。先用都到齊的 {day}')
     if not code:
-        st['problems'] += [b for v, d in days.items() for b in guard(con, v, d)]
+        st['problems'] += [b for v, d in days.items() for b in guard(con, v, day or d)]
         code = 20 if st['problems'] else 0
     if not code:
         for p in profiles:
-            s = publish.build(con, p)
+            s = publish.build(con, p, day)
             publish.write(s, out, atlas.build(con, s))
             st['published'][p] = dict(id=s['id'], trade_day=s['trade_day'], status=s['status'], covered=s['covered'])
             log(f'  發布 {p}：{s["id"]}　{s["status"]}　法人涵蓋 {s["covered"][0]}／{s["covered"][1]} 檔')
