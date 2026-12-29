@@ -17,7 +17,7 @@ MOPS = 'https://mops.twse.com.tw/mops/#/web/t05st01'          # 歷史重大訊�
 WHO = '程式依公告欄位自動抽取，待研究員簽核'
 _full = {}                                                     # 公司全名 → issuer_id，由 M01／M02 順手帶進來
 
-_TAIL = re.compile(r'(股份有限公司|有限公司)$')
+_TAIL = re.compile(r'股份有限公司$')        # 只去掉這個；「某某有限公司」是另一家，不能混
 _ETAIL = re.compile(r'\b(INCORPORATED|INC|CORPORATION|CORP|COMPANY|CO|LIMITED|LTD|LLC|PLC|GMBH|AG|BV|NV|PTE|SA|KK|KG)\b')
 
 

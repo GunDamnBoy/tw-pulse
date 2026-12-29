@@ -177,7 +177,7 @@ def build(con, profile='internal', trade_day=None, as_of=None):
             edges.append(dict(id=r['rel_id'], src=r['src'], dst=r['dst'], kind=r['kind'], kindName=KIND[r['kind']], product=r['product'], sku=r['sku'], since=r['valid_from'],
                               status=r['status'], reviewed=r['reviewed_at'], ev=ev[r['rel_id']]))
     fac = defaultdict(list)
-    for r in con.execute("SELECT * FROM facility WHERE known_at<=? AND site_kind<>'hq' ORDER BY site_id", (as_of,)):
+    for r in con.execute("SELECT * FROM facility WHERE known_at<=? AND site_kind NOT IN ('hq','org') ORDER BY site_id", (as_of,)):
         fac[r['issuer_id']].append([r['city'], r['site_name'], r['doc_id']])
         docs[r['doc_id']] = 1
     revenue = {i: {p: dict(v=f(x['value']), yoy=f(x['yoy'], 4), why=x['why'], ytd=f(x['ytd_yoy'], 4), doc=x['doc']) for p, x in sorted(per.items())[-13:]} for i, per in rev.items()}

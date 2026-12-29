@@ -1,6 +1,7 @@
 """資金地圖的資料：把快照、公司位置、市值、季報、關係併成一份前端可直接畫的 JSON。所有比率在這裡算完。"""
 import json
 import math
+import re
 from collections import defaultdict
 from decimal import Decimal as D
 from statistics import median
@@ -10,12 +11,20 @@ from .db import ROOT
 from .metrics import dec
 from .normalize import point
 
-COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'KR': '韓國', 'ZZ': '海外，所在地未查', 'TW': '台灣'}
+COUNTRY = {'US': '美國', 'JP': '日本', 'NL': '荷蘭', 'CH': '瑞士', 'DE': '德國', 'IT': '義大利', 'DK': '丹麥', 'CN': '中國', 'KR': '韓國', 'ZZ': '海外，所在地未查', 'TW': '台灣', 'GOV': '政府與國營'}
 f = publish.f
 
 
 def pct(a, b):
     return None if a is None or not b else f(D(str(a)) / D(str(b)) * 100, 2)
+
+
+def won(e):
+    """政府採購的關係，品項改寫成筆數與合計金額（只加原文寫明的決標金額）。"""
+    v = [re.search(r'決標金額 ([\d,]+) 萬元', x['claim']) for x in e['ev'] if x['doc'].startswith('G01-')]
+    if not v or not all(v):
+        return e['product']
+    return f'政府採購 {len(v)} 筆，共 {sum(int(m[1].replace(",", "")) for m in v) / 1e4:,.1f} 億元'
 
 
 def build(con, snap):
@@ -62,14 +71,19 @@ def build(con, snap):
     cities = json.loads((ROOT / 'config/cities.json').read_text(encoding='utf-8'))
     have = {r['id'] for r in rows}
     jur = {r[0]: r[1] for r in con.execute('SELECT issuer_id,jurisdiction FROM issuer')}
+    org = {r['issuer_id']: (r['city'], r['site_name']) for r in con.execute("SELECT * FROM facility WHERE site_kind='org'")}
     out = []
     for i, n in sorted(snap['issuers'].items()):
         if i not in have:
             c = cities.get(i)
+            if i in org:
+                city, town = org[i]
+                town = '' if town.startswith('（') else town
+                c = [city + town, *point(city, town)[:2]]
             out.append(dict(id=i, n=n, k=COUNTRY.get(jur.get(i), jur.get(i)), p=c and c[0], lo=c and c[1], la=c and c[2]))
     # 既有證據不改寫；同一筆關係後來補了名單原件，顯示時才更新這句說明
     note = lambda e, v: v['limitation'].replace('尚未直接核對名單原件', '名單原件已另附') if any(x['doc'] == 'DOC-apple22' for x in e['ev']) else v['limitation']
-    edges = [[e['src'], e['dst'], e['kind'], e['product'], e['sku'], [[v['doc'], v['claim'], note(e, v), v['locator']] for v in e['ev']]] for e in snap['edges']]
+    edges = [[e['src'], e['dst'], e['kind'], won(e), e['sku'], [[v['doc'], v['claim'], note(e, v), v['locator']] for v in e['ev']]] for e in snap['edges']]
     docs = {d: [v['uri'], v['published'] or ''] for d, v in snap['docs'].items() if any(d == x[0] for e in edges for x in e[5])}
 
     # 產業彙總：漲跌以成交額加權，營收取中位數

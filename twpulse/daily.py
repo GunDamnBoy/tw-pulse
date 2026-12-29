@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from . import atlas, importer, normalize, publish
+from . import atlas, importer, normalize, procurement, publish
 from .db import ROOT, connect, now
 from .sources import NAMES, OFFICIAL, FetchError, archive, fetch
 
@@ -67,6 +67,12 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
             st['sources'][k] = dict(ok=False, error=f'{type(e).__name__} {e}')
             log(f'  ✗ {e}')
     seed(con, log)
+    if fetcher is fetch and not only:                # 採購決標每月才有新檔；抓不到不影響行情
+        try:
+            st['sources']['G01'] = procurement.update(con, log)
+        except Exception as e:
+            st['sources']['G01'] = dict(ok=False, error=f'{type(e).__name__} {e}')
+            log(f'  ✗ G01 政府採購決標：{e}')
     lost = [k for k in NEED if k in st['sources'] and not st['sources'][k]['ok']]
     code = 0
     if lost:
