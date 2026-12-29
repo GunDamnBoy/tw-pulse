@@ -8,7 +8,7 @@ case $code in
         if python3 -m twpulse bundle _site && msg=$(python3 ops/check_site.py _site); then deploy=yes; echo "$msg"; else echo "$msg"; alarm="網站檢查沒過，保留上次版本：$(echo "$msg" | tail -1)"; fi ;;
   20) alarm="資料異常，沒有發布，保留上次版本" ;;
   30) save=yes
-      if [ "$SLOT" = "43 10 * * 1-5" ]; then echo "晚上這次來源還沒到齊，早上會再抓一次"; else alarm="官方來源沒有到齊，保留上次版本"; fi ;;
+      if [ -n "$SLOT" ] && [ "$SLOT" != "21 0 * * 2-6" ]; then echo "這次來源還沒到齊，下個時段再抓"; else alarm="官方來源沒有到齊，保留上次版本"; fi ;;
   *)  alarm="程式錯誤，退出碼 $code" ;;
 esac
 { echo "save=$save"; echo "deploy=$deploy"; echo "alarm=$alarm"; } >> "$OUT"
