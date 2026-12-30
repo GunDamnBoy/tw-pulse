@@ -16,7 +16,7 @@ import sqlite3; c=sqlite3.connect('data/official.sqlite'); assert c.execute('PRA
 print('目前累積', c.execute(\"SELECT COUNT(DISTINCT trade_day) FROM arrival WHERE dataset='quote'\").fetchone()[0], '個交易日')" ;;
 save)
   python3 -c "import sqlite3; sqlite3.connect('data/official.sqlite').execute('VACUUM')"
-  find data/raw -name '*.gz' -not -path '*/N0*' -mtime +13 -delete   # 原檔留兩週，重大訊息永久留（官方只給最新一天）；取得時間與雜湊永久保留
+  find data/raw -name '*.gz' -not -path '*/N0*' -not -path '*/W0*' -mtime +13 -delete   # 原檔留兩週，重大訊息與外資類股持股永久留（官方只給最新一天）；取得時間與雜湊永久保留
   tar cJf /tmp/state.tar.xz "${FILES[@]}"
   export GIT_AUTHOR_NAME=twpulse-bot GIT_COMMITTER_NAME=twpulse-bot GIT_AUTHOR_EMAIL=twpulse-bot@users.noreply.github.com GIT_COMMITTER_EMAIL=twpulse-bot@users.noreply.github.com
   blob=$(git hash-object -w /tmp/state.tar.xz)
