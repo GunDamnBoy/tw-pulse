@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import atlas, importer, normalize, procurement, publish
 from .db import ROOT, connect, now
-from .sources import NAMES, OFFICIAL, FetchError, archive, fetch
+from .sources import NAMES, OFFICIAL, FetchError, archive, fetch, keep
 
 NEED = ('M01', 'M02', 'P01', 'P02')
 
@@ -68,6 +68,8 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
             st['sources'][k] = dict(ok=False, error=f'{type(e).__name__} {e}')
             log(f'  ✗ {e}')
     seed(con, log)
+    if fetcher is fetch and not only:
+        st['sources'].update(keep(raw_root, log=log))
     if fetcher is fetch and not only:                # 採購決標每月才有新檔；抓不到不影響行情
         try:
             st['sources']['G01'] = procurement.update(con, log)
