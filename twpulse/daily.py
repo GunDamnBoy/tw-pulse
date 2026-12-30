@@ -1,17 +1,28 @@
-"""每日更新。每個來源各自成一批，互不拖累；異常就停止發布並保留上次版本。
+"""每日更新。每個來源各自成一批，互不拖累；異常行情只回復本批；其他成功來源仍可保存。
 
-退出碼：0 兩市場到齊　10 已發布但為暫定　20 偵測到異常、未發布　30 必要來源抓不到、未發布
+退出碼：0 兩市場到齊　10 已發布但為暫定　20 存在無法安全回復的異常、未發布　30 必要來源抓不到、未發布
 """
 import datetime as dt
 import json
 import os
 from pathlib import Path
 
-from . import atlas, importer, normalize, procurement, publish
+from . import atlas, health, importer, normalize, procurement, publish
 from .db import ROOT, connect, now
 from .sources import NAMES, OFFICIAL, FetchError, archive, fetch, keep
 
 NEED = ('M01', 'M02', 'P01', 'P02')
+
+
+def observation_time(con, source):
+    """同一秒重跑也必須有不同觀察版本；原檔的首次取得時間不變。"""
+    key, at = 'observed:' + source, now()
+    previous = con.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()
+    if previous and previous[0] >= at:
+        t = dt.datetime.fromisoformat(previous[0].replace('Z', '+00:00')) + dt.timedelta(seconds=1)
+        at = t.strftime('%Y-%m-%dT%H:%M:%SZ')
+    con.execute('INSERT OR REPLACE INTO meta VALUES(?,?)', (key, at))
+    return at
 
 
 def guard(con, venue, day):
@@ -54,10 +65,29 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
             continue
         try:
             raw, rows = fetcher(k, log=log)
-            sha, at = archive(k, raw, url, raw_root)
+            sha, first_at, at = archive(k, raw, url, raw_root, observed_at=observation_time(con, k))
             tables, notes = normalize.HANDLER[kind](con, k, rows, sha, at)
+            for _, doc in tables.get('document', []):
+                doc['fetched_at'] = first_at
             r = importer.commit(con, tables, f'{k} {NAMES[k]}')
-            st['sources'][k] = dict(ok=True, sha=sha, notes=notes, isolated=r['isolated'], samples=r['samples'][:5], already=r['already'])
+            source = dict(ok=True, sha=sha, notes=notes, isolated=r['isolated'], samples=r['samples'][:5], already=r['already'],
+                          warnings=[n for n in notes if n.startswith('警示：')])
+            st['sources'][k] = source
+            arrivals = [row for _, row in tables.get('arrival', [])]
+            if arrivals:
+                source['data_day'] = max(row['trade_day'] for row in arrivals)
+                source['partial'] = any(str(row['complete']) == '0' for row in arrivals)
+            elif kind == 'news':
+                dates = [normalize.roc(row.get('出表日期') or row.get('Date') or row['發言日期']) for row in rows]
+                source['data_day'] = max(dates, default=None)
+            if kind == 'quote':
+                latest_day = con.execute("SELECT MAX(trade_day) FROM arrival WHERE venue=? AND dataset='quote'", (venue,)).fetchone()[0]
+                problems = guard(con, venue, latest_day) if latest_day else []
+                if problems and not r['already']:
+                    # 在後續來源開始前回復，避免刪掉重大訊息或其他來源的批次。
+                    importer.rollback(con, r['batch_id'])
+                    source.update(ok=False, rejected=problems, rolled_back=r['batch_id'])
+                    log('  ✗ 本批行情已回復：' + '；'.join(problems))
             for n in notes:
                 log(f'     {n}')
             if r['isolated']:
@@ -92,9 +122,12 @@ def run(con=None, profiles=('internal', 'public'), fetcher=fetch, raw_root=None,
             st['problems'].append(f'兩市場行情日期不同：{both}')
         else:
             log(f'  兩市場行情日期不同：{both}。先用都到齊的 {day}')
-    if not code:
-        st['problems'] += [b for v, d in days.items() for b in guard(con, v, day or d)]
-        code = 20 if st['problems'] else 0
+    # 不論來源是否失敗、是否退回共同日期，每市場都檢查自己的最新行情。
+    unresolved = [b for v, d in days.items() if d for b in guard(con, v, d)]
+    if unresolved:
+        st['problems'] += unresolved
+        code = 20  # 既存或無法回復的資料異常；不能覆蓋歷史。
+    st['health'] = health.save(con, st['started'], st['sources'])
     if not code:
         for p in profiles:
             s = publish.build(con, p, day)

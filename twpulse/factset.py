@@ -65,7 +65,11 @@ def merge(A, rel=None, book=None):
         if docs.get((a, b)) or docs.get((b, a)):
             both += 1
             for e in docs.get((a, b), []) + docs.get((b, a), []):
-                e += [None] * (7 - len(e)) + ([dict(v, x=int((e[0], e[1]) != (a, b)))] if len(e) < 8 else [])
+                opposite = int((e[0], e[1]) != (a, b))
+                if len(e) < 8:
+                    e += [None] * (7 - len(e)) + [dict(v, x=opposite)]
+                elif not opposite:
+                    e[7] = dict(v, x=0)  # 雙向往來以同方向為準，不依 CSV 讀取順序。
             continue
         only.append((a, b, WHO.index(r['who'])))
     for o in A['out']:                                       # 產業別：首頁把國際大廠分組用

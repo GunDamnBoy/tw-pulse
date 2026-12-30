@@ -1,4 +1,30 @@
 'use strict';
+// 即使排程停止，讀者開啟舊的靜態頁面時仍依交易日曆檢查；不猜測假日。
+function dataWarnings(A, at=Date.now()){
+  const messages=(A.health?.issues||[]).filter(i=>!['stale','calendar_unknown'].includes(i.code)).map(i=>i.message);
+  // 台北 09:00 是 UTC 01:00。從這個分界回推一天，週五收盤在週六早上才到期。
+  const due=new Date(at-25*3600000).toISOString().slice(0,10);
+  for(const [venue,name] of [['TWSE','上市'],['TPEX','上櫃']]){
+    const calendar=A.health?.calendar?.[venue]||{};
+    let d=due,target=null;
+    for(let i=0;i<366;i++){
+      if(calendar[d]==null)break;
+      if(calendar[d]){target=d;break}
+      d=new Date(Date.parse(d+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+    }
+    if(!target)messages.push(`${name}交易日曆不足，無法確認是否為最新資料；網站行情截至 ${A.day}。`);
+    else {
+      if(A.day<target)messages.push(`${name}行情應到 ${target}，網站仍顯示 ${A.day}。`);
+      const feeds=venue==='TWSE'?[['N01','上市重大訊息']]:[['N02','上櫃重大訊息'],['F02','上櫃法人']];
+      for(const [id,label] of feeds){
+        const source=A.health?.sources?.[id];
+        if(source?.state==='ok'&&source.data_day&&source.data_day<target)
+          messages.push(`${label}應到 ${target}，目前 ${source.data_day}。`);
+      }
+    }
+  }
+  return [...new Set(messages)];
+}
 (async()=>{
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),R=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,6 +53,8 @@ const num=(v,d=1)=>v==null?'—':(Math.abs(v)<.5*10**-d?'':v>0?'＋':v<0?'−':'
 const pc=(v,d=1)=>v==null?'—':(Math.abs(v)<.5*10**-d?(0).toFixed(d):num(v,d))+'%',cls=v=>v>0.004?'up':v<-0.004?'dn':'mu',val=(v,f=pc)=>`<span class="n ${v==null?'mu':cls(v)}">${f(v)}</span>`;
 /* 海外：不在台灣的公司。政府與國營事業在台灣，不算海外 */
 const DOM={'台灣':1,'政府與國營':1},abroad=p=>!!p.far&&!DOM[p.k];
+const period=p=>p?`${p.slice(0,4)} 年 ${+p.slice(5,7)} 月`:'未公告';
+const revenueNote=()=>`比較月份為 ${period(A.revenue_period)}。${period(A.latest_revenue_period)}已有 ${A.latest_revenue_reported}／${A.revenue_total} 家公布。${A.revenue_period!==A.latest_revenue_period?'達半數後切換比較月份。':''}`;
 const cap=m=>m==null?'—':m>=1e4?(m/1e4).toFixed(m>=1e5?1:2)+' 兆':Math.round(m).toLocaleString('en-US')+' 億';
 /* ---------- 投影：同一顆球，從新竹街區一路拉到全球 ---------- */
 function vec(lo,la){const a=lo*R,b=la*R;return [Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]}
@@ -59,7 +87,7 @@ function fit(list,max=60000){                         // 讓所有點入鏡
   return {lo,la,k:back?globeR():Math.min(max,(fw/2-70)/mx,(fh/2-(W<=900?60:90))/my)};
 }
 /* ---------- 顏色：光點 ---------- */
-const LENS={c:['漲跌',p=>p.c,5],g:['營收年增',p=>p.g,60],fl:['法人買賣（上櫃）',p=>p.fl,2]};
+const LENS={c:['漲跌',p=>p.c,5],g:['營收年增',p=>p.comparison_yoy,60],fl:['法人買賣（上櫃）',p=>p.fl,2]};
 if(A.est)LENS.ev=['預估修正',p=>p.e&&!p.e.thin?p.e.rev:null,5];
 let lens='c';
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),IV=[238,226,192],UP=[255,92,72],DN=[38,200,156],GR=[88,112,116];
@@ -71,13 +99,13 @@ for(const p of P)p.r=p.far?3.2:.85+9.5*Math.pow((p.m||3)/550000,.37);
 /* ---------- 泡泡：每顆泡泡由公司組成 ---------- */
 const bub={all:false,cl:[]};
 const asx=(v,u,m)=>Math.asinh(v/u)/Math.asinh(m/u);
-const Yv=d=>lens==='ev'?d.ev:d.y,Ym=()=>lens==='ev'?0:A.mid;
+const Yv=d=>lens==='ev'?d.ev:d.y,Ym=()=>lens==='ev'?0:(A.mid??0);
 function bubLayout(){
   if(!fw)return;
   const was=new Map(A.rows.filter(p=>p.b).map(p=>[p,p.b])),wq=new Map(bub.cl.map(q=>[q.i,[q.x,q.y]]));
   const L=[...A.inds.entries()].filter(([,d])=>d.c!=null&&Yv(d)!=null).sort((a,b)=>b[1].a-a[1].a),use=bub.all?L:L.slice(0,W<=900?11:16);
   const x0=W<=900?20:78,x1=fw-(W<=900?14:34),y0=W<=900?104:128,y1=fh-(W<=900?70:100),area=(x1-x0)*(y1-y0),tot=use.reduce((s,[,d])=>s+d.a,0),K=Math.sqrt(area*(W<=900?.16:.175)/Math.PI/tot);
-  const mx=Math.max(...use.map(([,d])=>Math.abs(d.c)))*1.12,my=Math.max(...use.map(([,d])=>Math.abs(Yv(d)-Ym())))*1.12,fx=v=>(x0+x1)/2+(x1-x0)/2*asx(v,mx/4,mx),fy=v=>(y0+y1)/2-(y1-y0)/2*asx(v-Ym(),my/4,my);
+  const mx=Math.max(1,...use.map(([,d])=>Math.abs(d.c)))*1.12,my=Math.max(1,...use.map(([,d])=>Math.abs(Yv(d)-Ym())))*1.12,fx=v=>(x0+x1)/2+(x1-x0)/2*asx(v,mx/4,mx),fy=v=>(y0+y1)/2-(y1-y0)/2*asx(v-Ym(),my/4,my);
   for(const p of A.rows)p.b=null;
   bub.box={x0,x1,y0,y1,mx,my,fx,fy};bub.cl=[];
   for(const [i,d] of use){
@@ -154,7 +182,7 @@ function drawBubFrame(al){
   const b=bub.box;if(!b||al<=0)return;g.globalAlpha=al;const X=b.fx(0),Y=b.fy(Ym()),mob=W<=900,E1=lens==='ev'?'預估上修':'營收較快',E2=lens==='ev'?'預估下修':'營收較慢';
   g.fillStyle='rgba(255,106,88,.05)';g.fillRect(X,b.y0,b.x1-X,Y-b.y0);g.strokeStyle='#35525a';g.lineWidth=1;g.beginPath();g.moveTo(X,b.y0-8);g.lineTo(X,b.y1+8);g.moveTo(b.x0,Y);g.lineTo(b.x1,Y);g.stroke();
   g.fillStyle='#93aaa9';g.font=`500 ${mob?12:14}px ${FT}`;g.textAlign='left';g.fillText(E1+'、股價跌',b.x0,b.y0-26);g.fillText(E2+'、股價跌',b.x0,b.y1+20);g.textAlign='right';g.fillText(E1+'、股價漲',b.x1,b.y0-26);g.fillText(E2+'、股價漲',b.x1,b.y1+20);
-  if(!mob){g.textAlign='center';g.fillText('當日漲跌（成交額加權） →',X,b.y1+20);g.save();g.translate(30,Y);g.rotate(-Math.PI/2);g.fillText(lens==='ev'?'明年獲利預估，30 天修正 →':`${A.month} 月營收年增中位數 →`,0,0);g.restore();g.textAlign='left';g.font=`500 13px ${FN}`;g.fillText(lens==='ev'?'沒有修正':`全市場中位 ${pc(A.mid)}`,b.x0+2,Y-7)}
+  if(!mob){g.textAlign='center';g.fillText('當日漲跌（成交額加權） →',X,b.y1+20);g.save();g.translate(30,Y);g.rotate(-Math.PI/2);g.fillText(lens==='ev'?'明年獲利預估，30 天修正 →':`${period(A.revenue_period)}營收年增中位數 →`,0,0);g.restore();g.textAlign='left';g.font=`500 13px ${FN}`;g.fillText(lens==='ev'?'沒有修正':`全市場中位 ${pc(A.mid)}`,b.x0+2,Y-7)}
   for(const q of bub.cl){const on=st.ind===q.i;g.beginPath();g.arc(q.x,q.y,q.r+3,0,7);g.fillStyle=on?'rgba(255,230,173,.10)':'rgba(160,205,210,.055)';g.fill();g.strokeStyle=on?'#ffe6ad':'rgba(160,205,210,.3)';g.lineWidth=on?2:1;g.stroke()}
   g.globalAlpha=1;
 }
@@ -259,13 +287,14 @@ let hv='';function hash(h){hv=h;if(location.hash!=='#'+h)history.replaceState(nu
 function hud(){const el=$('hud'),n=[st.sup.length,st.cus.length];el.hidden=!st.sel;if(!st.sel)return;el.innerHTML=[['供應商','sup',n[0]],['客戶與夥伴','cus',n[1]]].filter(x=>x[2]).map(([t,c,v])=>`<div><b style="color:var(--${c})" data-n="${v}">${still?v:0}</b><small>${t}</small></div>`).join('')||'<div><small>還沒有收錄關係</small></div>';
   if(!still){const t0=performance.now();(function f(){const t=Math.min(1,(performance.now()-t0)/1100);el.querySelectorAll('b').forEach(b=>b.textContent=Math.round(b.dataset.n*ease(t)));if(t<1)requestAnimationFrame(f)})()}}
 function crumbs(){const el=$('trail');el.hidden=st.trail.length<2;el.innerHTML=st.trail.map((p,i)=>`<button data-tr="${i}">${E(p.n)}</button>`).join('<i>›</i>')}
-function mode(m,quiet){st.mode=m;if(m!=='map'){clear();}if(m!=='rot')st.rot.play=false;st.hover=null;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('tools').hidden=m==='rot';$('zoom').hidden=m!=='map';player();if(!quiet){st.ind=null;if(m==='rot'){st.rot.f=0;st.rot.play=!still;rl=-1}home();player()}$('day').textContent=m==='rot'&&ROT&&!ROT.real?'示範資料，非市場數字':`${A.day} 收盤${tag}`;dirty=true}
+function mode(m,quiet){st.mode=m;if(m!=='map'){clear();}if(m!=='rot')st.rot.play=false;st.hover=null;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('tools').hidden=m==='rot';$('zoom').hidden=m!=='map';player();if(!quiet){st.ind=null;if(m==='rot'){st.rot.f=0;st.rot.play=!still;rl=-1}home();player()}$('day').textContent=m==='rot'&&ROT&&!ROT.real?'示範資料，非市場數字':`${A.day} 收盤${dataTag()}`;dirty=true}
 function sheet(s){const p=$('panel'),b=document.body;for(const c of ['big','low']){p.classList.toggle(c,s===c);b.classList.toggle(c,s===c)}if(W<=900){const o=fh;size();if(o!==fh&&st.sel)dirty=true}}
-const late=Math.floor((Date.now()-new Date(A.day+'T13:30:00+08:00'))/864e5),tag=(A.est||A.lseg?'　內部版':'')+(late>=5?`　${late} 天沒有新資料`:'');
+const dataTag=()=>(A.est||A.lseg?'　內部版':'')+(dataWarnings(A).length?'　資料更新待確認':'');
+const qualityHTML=()=>dataWarnings(A).map(m=>`<p class="warn">${E(m)}</p>`).join('');
 /* ---------- 面板 ---------- */
-const top_=()=>`<form id="sf" role="search"><input type="search" id="q" placeholder="搜尋公司、代號、產業、產品" aria-label="搜尋" autocomplete="off"><div id="hits"></div></form>`;
+const top_=()=>`<form id="sf" role="search"><input type="search" id="q" placeholder="搜尋公司、代號、產業、產品" aria-label="搜尋" autocomplete="off"><div id="hits"></div></form><div id="quality" role="status">${qualityHTML()}</div>`;
 const sz=p=>st.list[0]==='r'?Math.abs(p.e.rev):st.list==='a'?p.a:p.m;
-const item=(p,i,mx)=>`<button class="li" data-co="${p.id}"><span class="r n">${i+1}</span><span><b>${E(p.n)}</b> <span class="mu n">${p.t}</span><small>${E(A.inds[p.i]?.n||'')}　${E(p.p||'未定位')}</small></span>${val(p.c)}<span class="n">${st.list[0]==='r'?val(p.e.rev):st.list==='a'?p.a.toFixed(0)+' 億':cap(p.m)}<u><i style="width:${Math.max(2,Math.sqrt(sz(p)/mx)*100)}%"></i></u></span></button>`;
+const item=(p,i,mx)=>`<button class="li" data-co="${p.id}"><span class="r n">${i+1}</span><span><b>${E(p.n)}</b> <span class="mu n">${p.t}</span><small>${E(A.inds[p.i]?.n||'')}　${E(p.p||'未定位')}</small></span>${val(p.c)}<span class="n">${st.list[0]==='r'?val(p.e.rev):st.list==='a'?(p.a==null?'—':p.a.toFixed(0)+' 億'):cap(p.m)}<u><i style="width:${Math.max(2,Math.sqrt(sz(p)/mx)*100)}%"></i></u></span></button>`;
 const RV=rank.filter(p=>p.m>200&&p.e&&!p.e.thin&&!p.e.odd&&Math.abs(p.e.rev||0)>=.05);
 function listHTML(){const L={m:rank,a:[...rank].sort((a,b)=>(b.a||0)-(a.a||0)),up:rank.filter(p=>p.m>200&&p.c!=null).sort((a,b)=>b.c-a.c),dn:rank.filter(p=>p.m>200&&p.c!=null).sort((a,b)=>a.c-b.c),ru:RV.filter(p=>p.e.rev>0).sort((a,b)=>b.e.rev-a.e.rev),rd:RV.filter(p=>p.e.rev<0).sort((a,b)=>a.e.rev-b.e.rev)}[st.list].slice(0,50),mx=Math.max(...L.map(sz));return L.map((p,i)=>item(p,i,mx)).join('')}
 const rnote='<p class="sm mu">右欄是明年 EPS 預估的 30 天修正。至少 3 位分析師，市值 200 億以上。</p>';
@@ -275,8 +304,9 @@ function homePanel(){
   if(st.mode==='rot')return rotPanel();
   const w=A.rows.filter(p=>p.c!=null),up=w.filter(p=>p.c>0).length,dn=w.filter(p=>p.c<0).length;
   let h=top_();
-  if(st.mode==='bub')h+=`<h2>每顆泡泡，都是一個產業</h2>${lens==='ev'?`<p>縱軸換成分析師預估。越上面，明年獲利 30 天內上修越多。顏色也是：紅是上修，綠是下修，灰是分析師不到 3 位。</p><p class="mu sm">左上角是「預估上修、股價跌」，右下角是「預估下修、股價漲」。股價是單日，預估是 30 天，兩者期間不同。</p>`:`<p>泡泡裡的小圓就是公司，面積是成交額。越右邊漲越多，越上面月營收年增越快。橫線是全市場中位數，<span style="white-space:nowrap">${pc(A.mid)}</span>。</p>${A.est?'<div class="row" style="margin:4px 0"><button class="go" data-lens="ev">換成分析師預估修正</button></div>':''}`}<p class="mu sm">為了不重疊，泡泡位置略有推移。精確數字看下表。</p><div class="row"><button class="ghost" data-ball="1">${bub.all?'只看成交額最大的產業':'顯示全部 '+A.inds.length+' 個產業'}</button></div><h3>產業 <small>${lens==='ev'?'當日漲跌｜獲利預估修正':'依成交額'}</small></h3>`+
-    [...A.inds.entries()].sort((a,b)=>b[1].a-a[1].a).map(([i,d],k)=>`<button class="li" data-ind="${i}"><span class="r n">${k+1}</span><span><b>${E(d.n)}</b><small>${lens==='ev'?(d.ev==null?'預估家數不足':`${d.eu} 家上修 ${d.ed} 家下修`):`${d.up}漲 ${d.dn}跌　營收${pc(d.y)}`}</small></span>${val(d.c)}<span class="n">${lens==='ev'?val(d.ev):d.a.toFixed(0)+' 億'}</span></button>`).join('');
+  if(st.mode==='map'&&lens==='g')h+=`<p class="sm">${revenueNote()}</p>`;
+  if(st.mode==='bub')h+=`<h2>每顆泡泡，都是一個產業</h2>${lens==='ev'?`<p>縱軸換成分析師預估。越上面，明年獲利 30 天內上修越多。顏色也是：紅是上修，綠是下修，灰是分析師不到 3 位。</p><p class="mu sm">左上角是「預估上修、股價跌」，右下角是「預估下修、股價漲」。股價是單日，預估是 30 天，兩者期間不同。</p>`:`<p>泡泡裡的小圓就是公司，面積是成交額。越右邊漲越多，越上面月營收年增越快。${revenueNote()}比較月可計算年增率 ${A.revenue_comparable} 家。橫線是同月份的全市場中位數，<span style="white-space:nowrap">${pc(A.mid)}</span>。</p>${A.est?'<div class="row" style="margin:4px 0"><button class="go" data-lens="ev">換成分析師預估修正</button></div>':''}`}<p class="mu sm">為了不重疊，泡泡位置略有推移。精確數字看下表。</p><div class="row"><button class="ghost" data-ball="1">${bub.all?'只看成交額最大的產業':'顯示全部 '+A.inds.length+' 個產業'}</button></div><h3>產業 <small>${lens==='ev'?'當日漲跌｜獲利預估修正':'依成交額'}</small></h3>`+
+    [...A.inds.entries()].sort((a,b)=>b[1].a-a[1].a).map(([i,d],k)=>`<button class="li" data-ind="${i}"><span class="r n">${k+1}</span><span><b>${E(d.n)}</b><small>${lens==='ev'?(d.ev==null?'預估家數不足':`${d.eu} 家上修 ${d.ed} 家下修`):`${d.up}漲 ${d.dn}跌　營收${pc(d.y)}　已公布 ${d.revenue_reported}／${d.k} 家`}</small></span>${val(d.c)}<span class="n">${lens==='ev'?val(d.ev):d.a.toFixed(0)+' 億'}</span></button>`).join('');
   else h+=`<h2>今天${['','一','兩','三','四','五'][A.facts.length]}件事</h2>${A.facts.map(f=>`<button class="fact" ${f.id?`data-co="${f.id}"`:`data-indid="${f.ind}"`}><small>${E(f.tag)}</small>${E(f.text)}</button>`).join('')}<div class="row"><button class="go" data-tour="1">▶ 帶我看一遍</button></div>${hubs()}
     <h3>全市場 <small>${A.day}</small></h3><div class="ud"><i style="flex:${up};background:var(--up)"></i><i style="flex:${w.length-up-dn};background:#4a6268"></i><i style="flex:${dn};background:var(--dn)"></i></div><p class="sm mu"><span class="up">${up} 漲</span>　${w.length-up-dn} 平　<span class="dn">${dn} 跌</span></p><h3>前 50 名</h3>${seg()}<div id="lst">${/^r/.test(st.list)?rnote:''}${listHTML()}</div>`;
   h+=about();b.innerHTML=h;bindSearch();
@@ -311,7 +341,7 @@ function company(p){
   if(low&&st.src!=='doc')h+=`<p class="sm mu">Refinitiv 另有 ${low} 筆沒有畫，因為分數低於 ${A.lseg.score}、超過三年沒更新，或公司名無法辨認。</p>`;
   if(!ev.length)h+=`<h3>供應鏈</h3><p class="mu">${st.src==='all'?'還沒有收錄關係':'這個來源沒有關係'}。同產業不等於有往來，所以留白。</p>`;
   if(!p.far){
-    h+=`<h3>營收與獲利</h3><div class="two"><div><small>${A.month} 月營收</small><b>${p.rv==null?'—':p.rv.toLocaleString('en-US',{maximumFractionDigits:0})+' 億'}</b><em>年增 ${val(p.g)}</em></div>`+(f?`<div><small>EPS，前 ${f[1]} 季累計</small><b>${f[6]??'—'} 元</b><em>${f[0]} 年</em></div>${f[3]!=null?`<div><small>毛利率</small><b>${f[3].toFixed(1)}%</b><em>前 ${f[1]} 季累計</em></div>`:''}${f[4]!=null?`<div><small>營業利益率</small><b>${f[4].toFixed(1)}%</b><em>前 ${f[1]} 季累計</em></div>`:''}${f[7]!=null?`<div><small>每股淨值</small><b>${f[7].toFixed(2)} 元</b></div>`:''}`:'<div><small>季報</small><b>—</b><em>未取得</em></div>')+`<div><small>三大法人當日</small><b>${p.fl==null?'—':val(p.fl,v=>num(v,2)+' 億')}</b><em>${p.fl==null?(p.v?'未取得':'上市法人檔未取得'):'以收盤價估算'}</em></div></div>`;
+    h+=`<h3>營收與獲利</h3><div class="two"><div><small>${period(p.revenue_period)}營收</small><b>${p.rv==null?'—':p.rv.toLocaleString('en-US',{maximumFractionDigits:0})+' 億'}</b><em>年增 ${val(p.g)}</em></div>`+(f?`<div><small>EPS，前 ${f[1]} 季累計</small><b>${f[6]??'—'} 元</b><em>${f[0]} 年</em></div>${f[3]!=null?`<div><small>毛利率</small><b>${f[3].toFixed(1)}%</b><em>前 ${f[1]} 季累計</em></div>`:''}${f[4]!=null?`<div><small>營業利益率</small><b>${f[4].toFixed(1)}%</b><em>前 ${f[1]} 季累計</em></div>`:''}${f[7]!=null?`<div><small>每股淨值</small><b>${f[7].toFixed(2)} 元</b></div>`:''}`:'<div><small>季報</small><b>—</b><em>未取得</em></div>')+`<div><small>三大法人當日</small><b>${p.fl==null?'—':val(p.fl,v=>num(v,2)+' 億')}</b><em>${p.fl==null?(p.v?'未取得':'上市法人檔未取得'):'以收盤價估算'}</em></div></div>`;
     const peer=rank.filter(x=>x.i===p.i),k=peer.indexOf(p);if(k>=0)h+=`<h3>${E(A.inds[p.i].n)}同業 <small>市值第 ${k+1}，共 ${peer.length} 家</small></h3><div class="chips">${peer.slice(0,9).filter(x=>x!==p).slice(0,8).map(x=>chip({p:x,es:[]})).join('')}</div><div class="row"><button class="ghost" data-ind="${p.i}">在地圖上只看${E(A.inds[p.i].n)}</button></div>`;
   }
   if(ev.some(x=>x.es.some(e=>e[5].length)))h+=`<details><summary>逐筆原文　${ev.reduce((s,x)=>s+x.es.reduce((a,e)=>a+e[5].length,0),0)} 份</summary>${ev.map(x=>x.es.filter(e=>e[5].length).map(e=>`<div class="ev"><b>${E(by[e[0]].n)} → ${E(by[e[1]].n)}</b>　<span class="mu">${KIND[e[2]]}　${E(e[3])}</span>${e[6]?`<p class="mu">Refinitiv ${e[6].x?'也有，但方向相反':'也有'}，分數 ${e[6].s}，${e[6].d} 更新</p>`:''}${e[5].map(v=>{const d=A.docs[v[0]],old=!d[1]||(new Date(A.as_of)-new Date(d[1]))/864e5>540;if(/^G01/.test(v[0]))return `<p>${E(v[1])} <span class="mu">${E(v[3])}</span><br><a href="${E(d[0])}" target="_blank" rel="noopener noreferrer">採購網資料檔</a></p>`;return `<p>${E(v[1])} <span class="mu">${E(v[2])}</span><br><a href="${E(d[0])}" target="_blank" rel="noopener noreferrer">原文</a> <span class="mu">${d[1]||'未標日期'}${!d[1]?'，需複核':old?'，超過一年半，需複核':''}</span></p>`}).join('')}</div>`).join('')).join('')}</details>`;
@@ -319,7 +349,7 @@ function company(p){
 }
 function industry(i){
   const d=A.inds[i],L=A.rows.filter(p=>p.i===i&&p.m).sort((a,b)=>b.m-a.m),b=$('pbody');b.scrollTop=0;
-  b.innerHTML=top_()+`<button class="back" data-home="1">← 回全市場</button><h2>${E(d.n)}</h2><div class="px"><b class="n ${cls(d.c)}">${pc(d.c,2)}</b><span class="mu">成交額加權</span></div><div class="ud"><i style="flex:${d.up};background:var(--up)"></i><i style="flex:${d.dn};background:var(--dn)"></i></div><p class="sm mu">${d.up} 漲　${d.dn} 跌　共 ${d.k} 家</p><div class="two"><div><small>${A.month} 月營收年增中位</small><b>${val(d.y)}</b></div><div><small>成交額</small><b>${d.a.toFixed(0)} 億</b></div><div><small>總市值</small><b>${cap(d.m)}</b></div><div><small>法人，上櫃部分</small><b>${d.fl==null?'—':val(d.fl,v=>num(v,2)+' 億')}</b><em>只含 ${d.fk} 家上櫃公司</em></div>${A.est?`<div><small>明年獲利預估，30 天修正</small><b>${d.ev==null?'—':val(d.ev)}</b><em>${d.ev==null?'預估家數不足':`${d.ek} 家：${d.eu} 上修 ${d.ed} 下修`}</em></div>`:''}</div><div class="row"><button class="ghost" data-mode="${st.mode==='bub'?'map':'bub'}" data-keep="${i}">${st.mode==='bub'?'看它們在台灣哪裡':'看泡泡圖'}</button></div><h3>公司 <small>依市值</small></h3>${(k0=>{const o=st.list;st.list='m';const h=L.slice(0,60).map((p,k)=>item(p,k,L[0].m)).join('');st.list=o;return h})()}`+about();bindSearch();
+  b.innerHTML=top_()+`<button class="back" data-home="1">← 回全市場</button><h2>${E(d.n)}</h2><div class="px"><b class="n ${cls(d.c)}">${pc(d.c,2)}</b><span class="mu">成交額加權</span></div><div class="ud"><i style="flex:${d.up};background:var(--up)"></i><i style="flex:${d.dn};background:var(--dn)"></i></div><p class="sm mu">${d.up} 漲　${d.dn} 跌　共 ${d.k} 家</p><p class="sm">${revenueNote()}</p><div class="two"><div><small>${period(A.revenue_period)}營收年增中位</small><b>${val(d.y)}</b><em>已公布 ${d.revenue_reported}／${d.k} 家；年增可比 ${d.revenue_comparable} 家</em></div><div><small>成交額</small><b>${d.a.toFixed(0)} 億</b></div><div><small>總市值</small><b>${cap(d.m)}</b></div><div><small>法人，上櫃部分</small><b>${d.fl==null?'—':val(d.fl,v=>num(v,2)+' 億')}</b><em>只含 ${d.fk} 家上櫃公司</em></div>${A.est?`<div><small>明年獲利預估，30 天修正</small><b>${d.ev==null?'—':val(d.ev)}</b><em>${d.ev==null?'預估家數不足':`${d.ek} 家：${d.eu} 上修 ${d.ed} 下修`}</em></div>`:''}</div><div class="row"><button class="ghost" data-mode="${st.mode==='bub'?'map':'bub'}" data-keep="${i}">${st.mode==='bub'?'看它們在台灣哪裡':'看泡泡圖'}</button></div><h3>公司 <small>依市值</small></h3>${(k0=>{const o=st.list;st.list='m';const h=L.slice(0,60).map((p,k)=>item(p,k,L[0].m)).join('');st.list=o;return h})()}`+about();bindSearch();
 }
 function pickInd(i){clear();st.ind=i;if(st.mode==='map')go({...TW,k:twK()});industry(i);sheet('mid');dirty=true}
 function rotPanel(){const F=ROT?.frames[Math.round(st.rot.f)],b=$('pbody');if(!ROT){b.innerHTML=top_()+'<h2>輪動圖累積中</h2>'+(A.hist?`<p>需要 ${A.hist.need} 個交易日的法人資料。每天收盤後多一天，滿了會自動出現。</p><div class="px"><b class="n">${A.hist.have}</b><span class="mu">／${A.hist.need} 個交易日</span></div><div class="ud"><i style="flex:${A.hist.have};background:var(--gold)"></i><i style="flex:${Math.max(0,A.hist.need-A.hist.have)};background:#22393f"></i></div>`:'<p>還沒有法人資料。</p>')+about();bindSearch();return}
@@ -358,7 +388,7 @@ cv.onpointermove=e=>{const o=ptr.get(e.pointerId);
     if(st.mode==='map'){if(ptr.size===2){const [a,b]=[...ptr.values()],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);o[0]=e.clientX;o[1]=e.clientY;const d1=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d1/d0);mv=99}
       else{mv+=Math.hypot(dx,dy);if(mv>5){cam.lo-=dx/cam.k/R/Math.max(.2,Math.cos(cam.la*R));cam.la=Math.max(-80,Math.min(80,cam.la+dy/cam.k/R));o[0]=e.clientX;o[1]=e.clientY;cv.classList.add('drag');stop();dirty=true}}}else mv+=Math.hypot(dx,dy);return}
   if(e.pointerType==='touch')return;const h=hit(e.clientX,e.clientY),t=$('tip');cv.classList.toggle('hit',!!h);const p=h&&!h.rot&&h.ind==null?h:null;if(st.hover!==p){st.hover=p;dirty=true}
-  if(!h||h.rot){t.hidden=true;return}t.hidden=false;t.innerHTML=h.ind!=null?`<b>${E(A.inds[h.ind].n)}</b><br>漲跌 ${pc(A.inds[h.ind].c,2)}　營收年增中位 ${pc(A.inds[h.ind].y)}<br>成交額 ${A.inds[h.ind].a.toFixed(0)} 億`:p.far?`<b>${E(p.n)}</b><br>${E(p.k)} ${E(p.p||'')}${(x=>x&&lsm(x)?`<br>Refinitiv 分數 ${lsm(x).s}，${lsm(x).d} 更新`:'')([...st.sup,...st.cus].find(x=>x.p===p))}`:`<b>${E(p.n)}</b> ${p.t}<br>${pc(p.c,2)}　市值 ${cap(p.m)}<br>${A.month} 月營收年增 ${pc(p.g)}${p.e?.rev!=null?`<br>明年 EPS 30 天修正 ${pc(p.e.rev)}${p.e.thin?'（不到 3 位分析師）':''}`:''}`;
+  if(!h||h.rot){t.hidden=true;return}t.hidden=false;t.innerHTML=h.ind!=null?`<b>${E(A.inds[h.ind].n)}</b><br>漲跌 ${pc(A.inds[h.ind].c,2)}　${period(A.revenue_period)}營收年增中位 ${pc(A.inds[h.ind].y)}<br>成交額 ${A.inds[h.ind].a.toFixed(0)} 億`:p.far?`<b>${E(p.n)}</b><br>${E(p.k)} ${E(p.p||'')}${(x=>x&&lsm(x)?`<br>Refinitiv 分數 ${lsm(x).s}，${lsm(x).d} 更新`:'')([...st.sup,...st.cus].find(x=>x.p===p))}`:`<b>${E(p.n)}</b> ${p.t}<br>${pc(p.c,2)}　市值 ${cap(p.m)}<br>${period(lens==='g'?A.revenue_period:p.revenue_period)}營收年增 ${pc(lens==='g'?p.comparison_yoy:p.g)}${p.e?.rev!=null?`<br>明年 EPS 30 天修正 ${pc(p.e.rev)}${p.e.thin?'（不到 3 位分析師）':''}`:''}`;
   t.style.left=Math.min(W-t.offsetWidth-10,e.clientX+16)+'px';t.style.top=Math.max(8,e.clientY-t.offsetHeight-12)+'px'};
 cv.onpointerup=e=>{ptr.delete(e.pointerId);cv.classList.remove('drag');if(mv>5)return;stop();const h=hit(e.clientX,e.clientY);if(!h){if(st.sel||st.ind!=null){if(st.mode==='map'){clear();st.ind=null;homePanel();hash('map')}else home()}else if(st.rot.pick){st.rot.pick=null;dirty=true}return}
   if(h.rot){st.rot.pick=st.rot.pick===h.rot?null:h.rot;rl=-1;sync();dirty=true}else if(h.ind!=null)pickInd(h.ind);else select(h)};
@@ -368,7 +398,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;stop();zoomAt(e.clie
 document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.id==='grip')return;const d=x.dataset;if(!d.tour&&x.closest('#panel,#modes,#trail,#tools'))stop();
   if(d.mode){const k=d.keep;mode(d.mode);if(k!=null)pickInd(+k);sheet('mid')}else if(d.co)select(by[d.co]);else if(d.ind!=null)pickInd(+d.ind);else if(d.indid)pickInd(A.inds.findIndex(i=>i.id===d.indid));
   else if(d.home)home();else if(d.tr!=null)select(st.trail[+d.tr],{keep:+d.tr});else if(d.wide){st.wide=!st.wide;select(st.sel,{keep:st.trail.length-1,wide:st.wide})}
-  else if(d.lens){lens=d.lens;lensUI();tint();if(st.mode==='bub'){bubLayout();if(st.ind==null)homePanel()}}else if(d.list){st.list=d.list;$('lst').innerHTML=(/^r/.test(st.list)?rnote:'')+listHTML();x.parentNode.outerHTML=seg()}else if(d.ball){bub.all=!bub.all;bubLayout();homePanel();dirty=true}
+  else if(d.lens){lens=d.lens;lensUI();tint();if(st.mode==='bub')bubLayout();if(st.ind==null&&!st.sel)homePanel()}else if(d.list){st.list=d.list;$('lst').innerHTML=(/^r/.test(st.list)?rnote:'')+listHTML();x.parentNode.outerHTML=seg()}else if(d.ball){bub.all=!bub.all;bubLayout();homePanel();dirty=true}
   else if(d.src){st.src=d.src;select(st.sel,{keep:st.trail.length-1,wide:st.wide})}else if(d.more){st.more=true;const y=$('pbody').scrollTop;company(st.sel);$('pbody').scrollTop=y}else if(d.tour)guide();else if(d.play){if(!st.rot.play&&st.rot.f>=ROT.frames.length-1)st.rot.f=0;st.rot.play=!st.rot.play;player()}else if(d.sp){st.rot.sp=st.rot.sp===1?2:st.rot.sp===2?.5:1;player()}else if(d.rp){st.rot.pick=st.rot.pick===d.rp?null:d.rp;rl=-1;sync();dirty=true}
   else if(d.z==='in'||d.z==='out')go({...cam,k:cam.k*(d.z==='in'?1.9:1/1.9)},420);else if(d.z==='tw')go({...TW,k:twK()});else if(d.z==='gl')go({lo:cam.lo,la:Math.max(-20,Math.min(35,cam.la)),k:globeR()})});
 document.addEventListener('pointerover',e=>{const b=e.target.closest?.('[data-pv]');const p=b?by[b.dataset.pv]:null;if(b&&st.hover!==p){st.hover=p;dirty=true}else if(!b&&e.target.closest?.('#panel')&&st.hover){st.hover=null;dirty=true}});
@@ -376,7 +406,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){stop();home()}});
 {let y0=null;const gp=$('grip');gp.onpointerdown=e=>{y0=e.clientY;gp.setPointerCapture(e.pointerId)};gp.onpointerup=e=>{const d=e.clientY-y0,p=$('panel'),c=p.classList.contains('big')?2:p.classList.contains('low')?0:1,n=Math.abs(d)<8?(c===1?2:1):Math.max(0,Math.min(2,c-Math.sign(d)));sheet(['low','mid','big'][n])}}
 function lensUI(){$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-lens="${k}" aria-pressed="${lens===k}">${v[0]}</button>`).join('')}
 /* ---------- 開場 ---------- */
-$('day').textContent=`${A.day} 收盤${tag}`;addEventListener('resize',()=>{size();if(!st.sel&&st.mode==='map'&&!fly)Object.assign(cam,{...TW,k:twK()})});
+setInterval(()=>{const q=$('quality');if(q)q.innerHTML=qualityHTML();if(st.mode!=='rot')$('day').textContent=`${A.day} 收盤${dataTag()}`},60000);
+$('day').textContent=`${A.day} 收盤${dataTag()}`;addEventListener('resize',()=>{size();if(!st.sel&&st.mode==='map'&&!fly)Object.assign(cam,{...TW,k:twK()})});
 lensUI();tint();size();
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h===hv&&hv)return;const m=h.match(/^co-(.+)$/),p=m&&(tick[m[1]]||by[m[1]]);if(p)return select(p);mode(h==='bubble'?'bub':h==='flow'?'rot':'map')}
 if(still)Object.assign(cam,{...TW,k:twK()});else Object.assign(cam,{lo:96,la:14,k:globeR()});

@@ -21,7 +21,8 @@ OFFICIAL = {
  'M02': ('TPEX', 'basic', TP + 'mopsfin_t187ap03_O', 'https://data.gov.tw/dataset/25036', 700),
  'P01': ('TWSE', 'quote', TW + 'exchangeReport/STOCK_DAY_ALL', 'https://data.gov.tw/dataset/11549', 900),
  'P02': ('TPEX', 'quote', TP + 'tpex_mainboard_quotes', 'https://data.gov.tw/dataset/11371', 700),
- 'F02': ('TPEX', 'flow', TP + 'tpex_3insti_daily_trading', 'https://data.gov.tw/dataset/11856', 400),
+ # 非空 JSON 先交正常化；完整性由近五日檔數判定，不能靠固定 400 列就宣布完整。
+ 'F02': ('TPEX', 'flow', TP + 'tpex_3insti_daily_trading', 'https://data.gov.tw/dataset/11856', 1),
  'R01': ('TWSE', 'revenue', TW + 'opendata/t187ap05_L', 'https://data.gov.tw/dataset/18420', 900),
  'R02': ('TPEX', 'revenue', TP + 'mopsfin_t187ap05_O', 'https://data.gov.tw/dataset/56510', 700),
  'Q01': ('TWSE', 'finance', TW + 'opendata/t187ap06_L_ci', 'https://data.gov.tw/dataset/91998', 800),
@@ -70,18 +71,20 @@ def fetch(sid, tries=3, timeout=240, log=print):
     raise FetchError(f'{sid} {NAMES[sid]}：{err}')
 
 
-def archive(sid, raw, url, root=None, **more):
-    """原檔區：同內容只存一份。回傳 (sha12, 取得時間)。取得時間以第一次為準。"""
+def archive(sid, raw, url, root=None, observed_at=None, **more):
+    """同內容只存一份；回傳 (sha12, 首次取得時間, 本次觀察時間)。"""
     sha = hashlib.sha256(raw).hexdigest()
+    at = observed_at or now()
     d = Path(root or ROOT / 'data' / 'raw') / sid
     d.mkdir(parents=True, exist_ok=True)
     side = d / f'{sha[:12]}.meta.json'
     if side.exists():
-        return sha[:12], json.loads(side.read_text(encoding='utf-8'))['fetched_at']
-    at = now()
+        if not (d / f'{sha[:12]}.gz').exists():
+            (d / f'{sha[:12]}.gz').write_bytes(gzip.compress(raw, mtime=0))
+        return sha[:12], json.loads(side.read_text(encoding='utf-8'))['fetched_at'], at
     (d / f'{sha[:12]}.gz').write_bytes(gzip.compress(raw, mtime=0))
     side.write_text(json.dumps(dict(source=sid, url=url, sha256=sha, bytes=len(raw), fetched_at=at, **more), ensure_ascii=False), encoding='utf-8')
-    return sha[:12], at
+    return sha[:12], at, at
 
 
 def keep(root=None, seeds=None, get=None, log=print):
@@ -101,7 +104,7 @@ def keep(root=None, seeds=None, get=None, log=print):
             if not modified:
                 raise FetchError('官方沒有給更新時間，無法推定資料日，沒有存')
             at = parsedate_to_datetime(modified).strftime('%Y-%m-%dT%H:%M:%SZ')
-            sha, _ = archive(sid, raw, url, root, modified=at)
+            sha, _, _ = archive(sid, raw, url, root, modified=at)
             out[sid] = dict(ok=True, sha=sha, modified=at, kept=len(list(d.glob('*.gz'))))
             log(f'  {sid} {NAMES[sid]}　官方更新 {at}　累積 {out[sid]["kept"]} 份')
         except Exception as e:                          # 這是備用資料，出錯不得擋住行情

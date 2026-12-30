@@ -7,6 +7,7 @@ value 就是 None，只在 partial 給出已涵蓋部分，不拿前一日或零
   G（逐日收盤）＝ Σ_日 Σ_股 權重 × 淨股數 × 當日收盤。可跨日、跨法人加總，預設。
   F（期末收盤）＝ Σ_股 期末收盤 × Σ_日 權重 × 淨股數。跨分割先換算股數，未登錄的公司行動一律中斷。
 """
+import datetime as dt
 import json
 from collections import defaultdict
 from decimal import Decimal as D
@@ -80,18 +81,21 @@ class Panel:
                 self.quote[r['sid'], r['trade_day']] = (dec(r['close_twd']), dec(r['change_twd']), r['turnover_twd'], r['status'])
         self.scopes = defaultdict(set)
         # 同一市場同一日有兩種範圍時，整個市場擇一，不逐股混用
-        pick = {}
+        pick, flow_arrivals = {}, {}
         for r in q("SELECT * FROM arrival WHERE trade_day BETWEEN ? AND ? AND known_at<=? ORDER BY known_at", lo, trade_day, as_of):
             if not ok(r):
                 self.arr.setdefault((r['venue'], r['trade_day'], r['dataset']), 'withheld')
                 continue
             self.arr[r['venue'], r['trade_day'], r['dataset']] = 'complete' if r['complete'] else 'partial'
             if r['dataset'] == 'flow':
+                flow_arrivals[r['venue'], r['trade_day'], r['scope']] = 'complete' if r['complete'] else 'partial'
                 pick.setdefault(r['venue'], defaultdict(set))[r['scope']].add(r['trade_day'])
         self.scope = {}
         for v, by in pick.items():
             self.scope[v] = max(sorted(by), key=lambda s: (trade_day in by[s], len(by[s]), s == 'EX_BLOCK'))
         self.arrived_flow = {(v, d) for v, by in pick.items() for d in by[self.scope[v]]}
+        for v, d in self.arrived_flow:
+            self.arr[v, d, 'flow'] = flow_arrivals[v, d, self.scope[v]]
         for r in q('SELECT * FROM flow WHERE trade_day BETWEEN ? AND ? AND known_at<=? ORDER BY known_at', lo, trade_day, as_of):
             v = self.sec[r['sid']]['venue']
             if ok(r) and self.scope.setdefault(v, r['scope']) == r['scope']:
@@ -121,6 +125,9 @@ class Panel:
 
     def shares(self, sid, d):
         """(淨股數 dict, None) 或 (None, 原因)。檔案已到但沒列名＝當日法人無買賣，記零。"""
+        v = self.sec[sid]['venue']
+        if self.arr.get((v, d, 'flow')) == 'partial':
+            return None, 'flow_partial'
         f = self.flow.get((sid, d))
         if f:
             return f, None
@@ -362,16 +369,26 @@ def yoy_of(cur, prev):
     return (cur / prev - 1) * 100, None
 
 
-def operating(panel, members, rev, net=None):
+def revenue_periods(rev, issuer_ids, trade_day, value_key='v'):
+    """全市場共用比較月份。分母涵蓋尚未公布或沒有年增率的在市公司。"""
+    issuers = set(issuer_ids)
+    latest = max((p for i in issuers for p in rev.get(i, {}) if p[:7] <= trade_day[:7]), default=None)
+    if not latest:
+        return None, None, 0
+    count = sum(rev.get(i, {}).get(latest, {}).get(value_key) is not None for i in issuers)
+    period = latest
+    if 2 * count < len(issuers):
+        period = (dt.date.fromisoformat(latest).replace(day=1) - dt.timedelta(days=1)).isoformat()
+    return period, latest, count
+
+
+def operating(panel, members, rev, period, net=None):
     """已公告且同月份的營收中位數、正成長家數與 n/N。net: {sid: 淨額} 用來算交集。"""
     iss = {}
     for sid, w in members:
         if w(panel.day) is not None and panel.listed(sid, panel.day):
             iss[panel.sec[sid]['issuer_id']] = sid
-    per = [p for i in iss for p in rev.get(i, {})]
-    if not per:
-        return dict(period=None, n=0, N=len(iss), median=None, up=0, both=None)
-    p = max(per)
+    p = period
     y = {i: rev[i][p]['yoy'] for i in iss if p in rev.get(i, {}) and rev[i][p]['yoy'] is not None}
     both = None
     if net:

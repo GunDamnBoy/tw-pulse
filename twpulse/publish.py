@@ -12,6 +12,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 from pathlib import Path
 
+from . import health
 from . import metrics as M
 from .db import ROOT, class_of
 from .sources import NAMES, OFFICIAL
@@ -111,7 +112,8 @@ def build(con, profile='internal', trade_day=None, as_of=None):
             ds = P.days[r['venue']]
             series[sid] = {inv: [f(P.cell(sid, d)[0][inv]) if P.cell(sid, d)[0] else None for d in ds] for inv in M.INVESTORS}
 
-    # 主題
+    # 各產業、各市場與反例均採相同月份，不隨子群的公告進度切換。
+    period, _, _ = M.revenue_periods(rev, (s[3] for s in sec), day, 'value')
     themes = []
     order = sorted(P.member, key=lambda t: (P.theme[t]['layer'] != 'research', t))
     for t in order:
@@ -127,7 +129,7 @@ def build(con, profile='internal', trade_day=None, as_of=None):
                 continue
             rec['r'][sc] = _theme(P, t, sc, False)
             net = {s: a.value for s, (a, _) in P.rows(ms, 1, 'G', 'total').items()}
-            op = M.operating(P, ms, rev, net)
+            op = M.operating(P, ms, rev, period, net)
             rec['op'][sc] = dict(op, median=f(op['median']))
             rec['ratio'][sc] = {n: f(M.turnover_ratio(P, ms, n)[0], 6) for n in M.WINDOWS}
             qs = [P.quote[s, day] for s, w in ms if w(day) is not None and (s, day) in P.quote]
@@ -154,11 +156,11 @@ def build(con, profile='internal', trade_day=None, as_of=None):
             for s in sec:
                 v = flows.get(s[0], {}).get('total', {}).get('G', [None] * 3)[k]
                 per = rev.get(s[3], {})
-                y = per[max(per)]['yoy'] if per else None
+                y = per.get(period, {}).get('yoy')
                 if s[4] == sc and v is not None and y is not None:
                     base += 1
                     if v * float(y) < 0:
-                        rows.append([s[0], v, f(y), max(per)])
+                        rows.append([s[0], v, f(y), period])
             if base:
                 buy = sorted((r for r in rows if r[1] > 0), key=lambda r: -r[1])
                 sell = sorted((r for r in rows if r[1] < 0), key=lambda r: r[1])
@@ -172,15 +174,25 @@ def build(con, profile='internal', trade_day=None, as_of=None):
         if allow is None or P.rights[r['doc_id']] in allow:
             ev[r['rel_id']].append(dict(doc=r['doc_id'], locator=r['locator'], claim=r['claim'], limitation=r['limitation'], reviewer=r['reviewer']))
             docs[r['doc_id']] = 1
-    for r in con.execute('SELECT * FROM relationship WHERE known_at<=? AND (superseded_at IS NULL OR superseded_at>?) ORDER BY rel_id', (as_of, as_of)):
+    for r in con.execute("""SELECT * FROM relationship WHERE known_at<=? AND (superseded_at IS NULL OR superseded_at>?)
+                            AND status<>'withdrawn' AND (valid_from IS NULL OR valid_from<=?)
+                            AND (valid_to IS NULL OR valid_to>?) ORDER BY rel_id""", (as_of, as_of, day, day)):
         if ev.get(r['rel_id']):                      # 沒有證據的關係不發布
             edges.append(dict(id=r['rel_id'], src=r['src'], dst=r['dst'], kind=r['kind'], kindName=KIND[r['kind']], product=r['product'], sku=r['sku'], since=r['valid_from'],
                               status=r['status'], reviewed=r['reviewed_at'], ev=ev[r['rel_id']]))
     fac = defaultdict(list)
     for r in con.execute("SELECT * FROM facility WHERE known_at<=? AND site_kind NOT IN ('hq','org') ORDER BY site_id", (as_of,)):
+        if allow is not None and P.rights[r['doc_id']] not in allow:
+            continue
         fac[r['issuer_id']].append([r['city'], r['site_name'], r['doc_id']])
         docs[r['doc_id']] = 1
-    revenue = {i: {p: dict(v=f(x['value']), yoy=f(x['yoy'], 4), why=x['why'], ytd=f(x['ytd_yoy'], 4), doc=x['doc']) for p, x in sorted(per.items())[-13:]} for i, per in rev.items()}
+    revenue = {}
+    for i, per in rev.items():
+        periods = sorted(p for p in per if p[:7] <= day[:7])[-13:]
+        revenue[i] = {}
+        for p in periods:
+            x = per[p]
+            revenue[i][p] = dict(v=f(x['value']), yoy=f(x['yoy'], 4), why=x['why'], ytd=f(x['ytd_yoy'], 4), doc=x['doc'])
     for per in revenue.values():
         for x in per.values():
             docs[x['doc']] = 1
@@ -197,7 +209,7 @@ def build(con, profile='internal', trade_day=None, as_of=None):
     for v in venues:
         a = today[v]['flow']
         if a != 'complete':
-            warnings.append(f'{VENUE[v]}法人檔{"依授權不公開" if a == "withheld" else "未取得"}，{VENUE[v]}公司的買賣超一律顯示「—」，沒有估計。')
+            warnings.append(f'{VENUE[v]}法人檔{"依授權不公開" if a == "withheld" else "不完整" if a == "partial" else "未取得"}，{VENUE[v]}公司的買賣超一律顯示「—」，沒有估計。')
         if len(today[v]['days']) < 20:
             warnings.append(f'{VENUE[v]}歷史累積 {len(today[v]["days"])}／20 個交易日。五日與二十日指標在天數足夠前不計算。')
     if len({P.scope.get(v) for v in venues if P.scope.get(v)}) > 1:
@@ -215,7 +227,7 @@ def build(con, profile='internal', trade_day=None, as_of=None):
     snap = dict(cls=cls, profile=profile, trade_day=day, as_of=as_of, formula=M.FORMULA, status=status, last_complete=last_complete, coverage=round(coverage, 6),
                 covered=[len(known), len(live)], scopes=scopes, venues=today, has=has, warnings=warnings, sec=sec, flows=flows, series=series, themes=themes, pairs=pairs,
                 diverge=diverge, issuers=issuers, revenue=revenue, edges=edges, facility=fac, arrivals=arrivals, docs=docs,
-                sources=_sources(con, as_of, allow, P.rights, cls))
+                sources=_sources(con, as_of, allow, P.rights, cls), health=health.load(con))
     snap['default_scope'] = next((s for s in scopes if all(has[v] for v in (venues if s == 'ALL' else [s]))), scopes[0])
     snap['frames'] = frames(con, day, allow)
     snap['brief'] = briefs(snap)
@@ -232,10 +244,12 @@ def _sources(con, as_of, allow, rights, cls):
     if cls == 'synthetic':
         return []
     out = []
-    for k in ('M01', 'M02', 'P01', 'P02', 'F01', 'F02', 'R01', 'R02', 'Q01', 'Q02', 'Q03', 'Q04', 'Q05', 'Q06', 'Q07'):
+    observed = health.load(con).get('sources', {})
+    for k in ('M01', 'M02', 'P01', 'P02', 'F01', 'F02', 'R01', 'R02', 'Q01', 'Q02', 'Q03', 'Q04', 'Q05', 'Q06', 'Q07', 'N01', 'N02'):
         r = con.execute('SELECT * FROM document WHERE source_key=? AND fetched_at<=? ORDER BY fetched_at DESC LIMIT 1', (k, as_of)).fetchone()
         held = r is not None and allow is not None and r['rights'] not in allow
-        out.append(dict(id=k, name=NAMES[k], state='依授權不公開' if held else '已接通' if r else '未取得', at=r['fetched_at'] if r and not held else None,
+        state = {'failed': '本次更新失敗', 'partial': '資料不完整', 'warning': '需查核'}.get(observed.get(k, {}).get('state'))
+        out.append(dict(id=k, name=NAMES[k], state='依授權不公開' if held else state or ('已接通' if r else '未取得'), at=r['fetched_at'] if r and not held else None,
                         page=OFFICIAL[k][3] if k in OFFICIAL else 'https://eshop.twse.com.tw/zh/product/detail/c4c87ac184e44896a05fcab5a9d544ec'))
     for n, p, s in (('現金流量表', 'https://mops.twse.com.tw/', '未接，無開放資料端點'), ('集保股權分散', 'https://www.tdcc.com.tw/portal/zh/smWeb/qryStock', '未接（第二階段）'),
                     ('公司行動（分割、減資）', 'https://mops.twse.com.tw/', '未接，先以價格斷點偵測')):
@@ -322,7 +336,7 @@ def briefs(s):
         if op['median'] is not None:
             L.append(f'{int(op["period"][5:7])} 月營收年增率中位數 {op["median"]:+.1f}%，{op["up"]}／{op["n"]} 檔正成長（應有 {op["N"]} 檔）。')
         rows = [(m, s['revenue'].get(N[m][3], {})) for m in t['members'] if m in N]
-        rows = [(m, r[max(r)]['yoy']) for m, r in rows if r and r[max(r)]['yoy'] is not None]
+        rows = [(m, r[op['period']]['yoy']) for m, r in rows if r.get(op['period'], {}).get('yoy') is not None]
         if op['median'] is not None and rows:
             far = min(rows, key=lambda x: x[1]) if op['median'] > 0 else max(rows, key=lambda x: x[1])
             if (far[1] > 0) != (op['median'] > 0):

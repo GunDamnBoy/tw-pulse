@@ -5,9 +5,11 @@ import io
 import json
 import re
 from collections import defaultdict
+from statistics import median
 
 from . import disclosure
 from .db import ROOT
+from .health import TAIPEI
 from .sources import OFFICIAL
 
 INDUSTRY = {'01': '水泥', '02': '食品', '03': '塑膠', '04': '紡織', '05': '電機機械', '06': '電器電纜', '08': '玻璃陶瓷', '09': '造紙', '10': '鋼鐵', '11': '橡膠',
@@ -229,7 +231,7 @@ def quote(con, sid, rows, sha, at):
     need(rows, C, sid)
     day, have, doc = one_day(rows, C[0], sid), current(con), _doc(sid, sha, at)
     prev = latest(con, 'quote', day)
-    out, seen, skip = defaultdict(list), set(), 0
+    out, seen, skip, incomplete = defaultdict(list), set(), 0, []
     for r in rows:
         s = have.get((venue, r[C[1]].strip()))
         if s is None:
@@ -238,9 +240,12 @@ def quote(con, sid, rows, sha, at):
         px, chg, amt, vol = (num(r[c]) for c in C[2:])
         seen.add(s['sid'])
         traded = bool(px) and float(px) > 0 and float(vol or 0) > 0
-        row = dict(sid=s['sid'], trade_day=day, close_twd=px if px and float(px) > 0 else '', change_twd=chg, turnover_twd=amt or '0',
-                   status='traded' if traded else 'no_trade', known_at=at, doc_id=doc['doc_id'])
-        _emit(out['quote'], row, prev.get(s['sid']), ('close_twd', 'turnover_twd', 'status'))
+        missing = traded and amt == ''
+        if missing:
+            incomplete.append(s['ticker'])
+        row = dict(sid=s['sid'], trade_day=day, close_twd=px if px and float(px) > 0 else '', change_twd=chg, turnover_twd=amt,
+                   status='missing' if missing else 'traded' if traded else 'no_trade', known_at=at, doc_id=doc['doc_id'])
+        _emit(out['quote'], row, prev.get(s['sid']), ('close_twd', 'change_twd', 'turnover_twd', 'status'))
     miss = [r for (v, _), r in have.items() if v == venue and r['sid'] not in seen and r['start_date'] <= day]
     for r in miss:                                   # 名單有、行情檔沒有：明確記成缺，不補前一日
         _emit(out['quote'], dict(sid=r['sid'], trade_day=day, close_twd='', change_twd='', turnover_twd='', status='missing', known_at=at, doc_id=doc['doc_id']), prev.get(r['sid']), ('status',))
@@ -250,6 +255,8 @@ def quote(con, sid, rows, sha, at):
     notes = [f'{day} 行情 {len(seen)} 檔，略過 ETF、權證、特別股等 {skip} 檔']
     if miss:
         notes.append('行情檔沒有：' + '、'.join(r['ticker'] for r in miss[:20]))
+    if incomplete:
+        notes.append(f'警示：{day} {len(incomplete)} 檔有成交但成交額缺漏，該檔標為缺值：' + '、'.join(incomplete[:20]))
     return lines(out), notes
 
 
@@ -324,21 +331,73 @@ def t86(con, raw, sha, at, scope='EX_BLOCK', rights='internal_only', uri='https:
     return _flows(con, 'TWSE', scope, day, recs, doc, at)
 
 
+def _flow_history(con, source, venue, scope, day, count):
+    """每個交易日只看最後一版。以到檔紀錄重建基準，回復批次後也能重算。"""
+    records = {}
+    same_day = None
+    for r in con.execute("""SELECT trade_day,row_count,complete FROM arrival
+            WHERE source_key=? AND venue=? AND scope=? AND dataset='flow' AND trade_day<=?
+            ORDER BY trade_day DESC,known_at DESC""", (source, venue, scope, day)):
+        if r['trade_day'] == day and r['complete'] and same_day is None:
+            same_day = r['row_count']
+        records.setdefault(r['trade_day'], r)
+    sessions = [r[0] for r in con.execute("""SELECT trade_day FROM session
+                WHERE venue=? AND open_flag=1 AND trade_day<=? ORDER BY trade_day""", (venue, day))]
+    prior = {sessions[i]: sessions[i-2:i] for i in range(2, len(sessions))}
+
+    def stable_after_two_partial(d, n):
+        previous = [records.get(x) for x in prior.get(d, [])]
+        if len(previous) != 2 or any(r is None or r['complete'] for r in previous):
+            return False
+        counts = [n, *(r['row_count'] for r in previous)]
+        return min(counts) > 0 and 100 * max(counts) < 105 * min(counts)
+
+    # 只在第三天仍低於原門檻時重設。若第三天已正常回升，繼續使用原來的五日視窗。
+    history = []
+    for d, r in reversed(records.items()):
+        if not r['complete'] or not r['row_count']:
+            continue
+        reset = (history and r['row_count'] < median(history) * .9
+                 and stable_after_two_partial(d, r['row_count']))
+        if reset:
+            history.clear()
+        if d < day or reset:
+            history.append(r['row_count'])
+            history = history[-5:]
+    baseline = median(history) if history else same_day
+    return baseline, same_day, stable_after_two_partial(day, count)
+
+
 def _flows(con, venue, scope, day, recs, doc, at):
-    have, out, skip, n = current(con), defaultdict(list), 0, 0
+    have, out, skip, seen = current(con), defaultdict(list), 0, set()
     old = {r['sid']: r for r in con.execute('SELECT * FROM flow WHERE trade_day=? AND scope=? ORDER BY known_at', (day, scope))}
     for r in recs:
         s = have.get((venue, r['ticker']))
         if s is None:
             skip += 1
             continue
-        n += 1
+        seen.add(s['sid'])
         row = dict(r, sid=s['sid'], trade_day=day, scope=scope, known_at=at, doc_id=doc['doc_id'])
         row.pop('ticker')
         _emit(out['flow'], row, old.get(s['sid']), ('foreign_ex_dealer', 'trust', 'official_net'))
+    n = len(seen)
+    baseline, same_day, stable = _flow_history(con, doc['source_key'], venue, scope, day, n)
+    threshold = baseline * .9 if baseline is not None else (400 if doc['source_key'] == 'F02' else 1)
+    complete = n > 0 and n >= threshold
+    notes = [f'{day} 法人 {n} 檔，略過 ETF 等 {skip} 檔']
+    if not complete and same_day is not None:
+        notes.append(f'警示：{venue} {day} 法人重抓只有 {n} 檔，略過本批，保留同日完整檔 {same_day} 檔。')
+        return {}, notes
+    if not complete and baseline is not None and stable:
+        complete = True
+        notes.append(f'警示：{venue} {day} 法人連續三個交易日低於原基準 {baseline:g} 的 90%，'
+                     f'檔數差距小於 5%，今日起採 {n} 檔為新基準，前兩日仍為缺值。')
+    elif not complete:
+        rule = f'完整日基準 {baseline:g} 的 90%' if baseline is not None else f'首次取得下限 {threshold} 檔'
+        notes.append(f'警示：{venue} {day} 法人只有 {n} 檔，低於{rule}，全市場當日法人標為缺值。')
     out['document'].append(doc)
-    out['arrival'].append(dict(source_key=doc['source_key'], venue=venue, trade_day=day, dataset='flow', scope=scope, row_count=str(n), complete='1', known_at=at, doc_id=doc['doc_id']))
-    return lines(out), [f'{day} 法人 {n} 檔，略過 ETF 等 {skip} 檔']
+    out['arrival'].append(dict(source_key=doc['source_key'], venue=venue, trade_day=day, dataset='flow', scope=scope, row_count=str(n), complete=str(int(complete)), known_at=at, doc_id=doc['doc_id']))
+    return lines(out), notes
 
 
 def revenue(con, sid, rows, sha, at):
@@ -346,7 +405,8 @@ def revenue(con, sid, rows, sha, at):
     need(rows, C, sid)
     venue, have, doc, out, skip = OFFICIAL[sid][0], current(con), _doc(sid, sha, at), defaultdict(list), 0
     old = {(r['issuer_id'], r['period_start'], r['period_end'], r['metric']): r for r in con.execute("SELECT * FROM fact WHERE metric LIKE 'revenue%' ORDER BY known_at")}
-    months = set()
+    observed = dt.datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone(TAIPEI)
+    months, warnings = set(), []
     for r in rows:
         s = have.get((venue, r['公司代號'].strip()))
         if s is None:
@@ -354,6 +414,10 @@ def revenue(con, sid, rows, sha, at):
             continue
         ym = r['資料年月']
         y, m = int(ym[:-2]) + 1911, int(ym[-2:])
+        if (y, m) >= (observed.year, observed.month):
+            warnings.append(f'警示：{sid} {s["ticker"]} 營收月份 {y}-{m:02d} 尚未結束（台北觀察月份 {observed:%Y-%m}），略過此列。')
+            skip += 1
+            continue
         months.add(f'{y}-{m:02d}')
         end = (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(1)).isoformat()
         for metric, c, start, unit in (('revenue_month', C[2], f'{y}-{m:02d}-01', 'TWD_thousand'), ('revenue_month_prior', C[3], f'{y}-{m:02d}-01', 'TWD_thousand'),
@@ -366,7 +430,7 @@ def revenue(con, sid, rows, sha, at):
             out['fact'].append(dict(issuer_id=s['issuer_id'], period_start=start, period_end=end, metric=metric, scope='consolidated', value=v, unit=unit, known_at=at, doc_id=doc['doc_id']))
     if out['fact']:
         out['document'].append(doc)
-    return lines(out), [f'營收月份 {"、".join(sorted(months))}，{len(rows) - skip} 家']
+    return lines(out), [f'營收月份 {"、".join(sorted(months))}，{len(rows) - skip} 家', *warnings]
 
 
 def calendar(con, sid, rows, sha, at):
@@ -395,11 +459,17 @@ def finance(con, sid, rows, sha, at):
     yr, qt, tk = col('年度', 'Year'), col('季別', 'Season'), col('公司代號', 'SecuritiesCompanyCode')
     M = {k: v for k, v in dict(fin_revenue=col('營業收入'), fin_gross=col('營業毛利（毛損）淨額', '營業毛利（毛損）'), fin_operating=col('營業利益（損失）'), fin_net=col('淨利（淨損）歸屬於母公司業主', '淨利（損）歸屬於母公司業主'),
                                fin_eps=col('基本每股盈餘（元）'), fin_bvps=col('每股參考淨值')).items() if v}
-    if None in (yr, qt, tk) or not M:
+    if None in (yr, qt, tk):
         raise FormatError(f'{sid} 欄位改名或消失。停止這個來源，保留上次完整版本')
     venue, have, doc, out = OFFICIAL[sid][0], current(con), _doc(sid, sha, at), defaultdict(list)
     old = {(r['issuer_id'], r['period_end'], r['metric']): r['value'] for r in con.execute("SELECT * FROM fact WHERE metric LIKE 'fin%' ORDER BY known_at")}
+    previous = defaultdict(set)
+    for r in con.execute("""SELECT f.* FROM fact f JOIN document d USING(doc_id)
+                             WHERE d.source_key=? AND f.value IS NOT NULL""", (sid,)):
+        previous[r['issuer_id'], r['period_end']].add(r['metric'])
+    lost = defaultdict(list)
     n = 0
+    periods = set()
     for r in rows:
         s = have.get((venue, r[tk].strip()))
         if s is None:
@@ -407,8 +477,12 @@ def finance(con, sid, rows, sha, at):
         n += 1
         y, q = int(r[yr]) + 1911, int(r[qt])
         end = (dt.date(y + (q == 4), q * 3 % 12 + 1, 1) - dt.timedelta(1)).isoformat()
+        periods.add(f'{y} 年第 {q} 季')
+        present = {m for m, c in M.items() if num(r.get(c)) != ''}
+        for m in previous[s['issuer_id'], end] - present:
+            lost[m].append(s['ticker'])
         for m, c in M.items():
-            v = num(r[c])
+            v = num(r.get(c))
             unit = 'TWD_per_share' if m in ('fin_eps', 'fin_bvps') else 'TWD_thousand'
             o = old.get((s['issuer_id'], end, m))
             if v == '' or o is not None and abs(float(o) - float(v) * (1000 if unit == 'TWD_thousand' else 1)) < 1e-6:
@@ -416,7 +490,10 @@ def finance(con, sid, rows, sha, at):
             out['fact'].append(dict(issuer_id=s['issuer_id'], period_start=f'{y}-01-01', period_end=end, metric=m, scope='consolidated', value=v, unit=unit, known_at=at, doc_id=doc['doc_id']))
     if out['fact']:
         out['document'].append(doc)
-    return lines(out), [f'{y} 年第 {q} 季，{n} 家']
+    notes = [f'{"、".join(sorted(periods))}，{n} 家']
+    notes += [f'警示：{sid} 同季財報 {metric} 有 {len(tickers)} 家欄位或數值消失，暫沿用舊值，請查核：' + '、'.join(tickers[:10])
+              for metric, tickers in sorted(lost.items())]
+    return lines(out), notes
 
 
 HANDLER = dict(news=disclosure.news, basic=basic, quote=quote, flow=flow_tpex, revenue=revenue, calendar=calendar, finance=finance)

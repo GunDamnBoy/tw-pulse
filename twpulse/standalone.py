@@ -49,7 +49,10 @@ def bundle(dest):
     """公開版資料夾：只含 public 快照，不含內部資料、合成資料與匯入功能。"""
     dest = Path(dest)
     (dest / 'data').mkdir(parents=True, exist_ok=True)
-    shutil.copytree(ROOT / 'web', dest, dirs_exist_ok=True)
+    local_only = ('desk.html', 'desk.js', 'desk.css')
+    shutil.copytree(ROOT / 'web', dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*local_only))
+    for name in local_only:
+        (dest / name).unlink(missing_ok=True)  # 重用舊輸出目錄時也不能殘留研究桌。
     shutil.copytree(ROOT / 'site/data/public', dest / 'data/public', dirs_exist_ok=True)
     p = dest / 'index.html'                              # 公開站只找公開資料，不去試內部路徑
     p.write_text(p.read_text(encoding='utf-8').replace('<script src="atlas.js">', '<script>window.TWP_PUBLIC=1</script>\n<script src="atlas.js">'), encoding='utf-8')
