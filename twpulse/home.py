@@ -165,6 +165,18 @@ def fields(A, H):
         revenue=E(f'{A["revenue_period"][:4]} 年 {int(A["revenue_period"][5:7])} 月') if A.get('revenue_period') else '尚未取得', docs=sum(bool(e[5]) for e in A['edges']), lost=A.get('lost', 0), at=at)
 
 
+def hero(path, A, H):
+    """把首頁標題寫進索引，日軌門面讀這一段。只改打包後的副本，不動累積的歷史。"""
+    if not path.exists():
+        return
+    I = json.loads(path.read_text(encoding='utf-8'))
+    hi, lo, lead = H['hi'], H['lo'], H['lead']
+    I['hero'] = dict(date=H['day'], headline=f'每一百元成交，{cn(H["share"])}元在{lead["n"]}。', breadth=breadth(H['up'], H['dn']),
+                     total=round(H['total'], 1), up=H['up'], dn=H['dn'], flat=H['flat'], top20=H['top20'],
+                     lead=dict(name=lead['n'], share=H['share']), best=dict(name=hi['n'], chg=hi['c']), worst=dict(name=lo['n'], chg=lo['c']))
+    path.write_text(json.dumps(I, ensure_ascii=False, indent=1), encoding='utf-8')
+
+
 def write(dest):
     """在打包好的資料夾裡完成首頁。資料不足時不動範本，由發布前檢查擋下。"""
     source, page = dest / 'data/public/official/atlas.json', dest / 'index.html'
@@ -179,6 +191,7 @@ def write(dest):
         html = html.replace('{{' + k + '}}', str(v))
     page.write_text(html, encoding='utf-8')
     (dest / 'home.json').write_text(json.dumps(export(A, H), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    hero(dest / 'data/public/index.json', A, H)
     # 資料過期的判斷與互動地圖共用同一段程式。
     (dest / 'quality.js').write_text((dest / 'atlas.js').read_text(encoding='utf-8').split('(async()=>{', 1)[0], encoding='utf-8')
     return True

@@ -42,6 +42,19 @@ class Home(unittest.TestCase):
             self.assertEqual(home.cn(n), text)
         self.assertEqual([home.signed(v) for v in (None, 0.04, -0.04, 1.25, -7.76)], ['—', '0.0%', '0.0%', '＋1.2%', '−7.8%'])
 
+    def test_gateway_index_gets_the_hero(self):
+        A = atlas()
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'index.json'
+            home.hero(p, A, home.summarize(A))
+            self.assertFalse(p.exists())
+            p.write_text(json.dumps(dict(updated='x', days=[dict(date='2026-12-30')])), encoding='utf-8')
+            home.hero(p, A, home.summarize(A))
+            I = json.loads(p.read_text(encoding='utf-8'))
+        self.assertEqual((I['updated'], len(I['days']), I['hero']['date']), ('x', 1, '2026-12-30'))
+        self.assertEqual(I['hero']['headline'], '每一百元成交，六十元在半導體。')
+        self.assertEqual((I['hero']['up'], I['hero']['dn'], I['hero']['flat']), (10, 10, 10))
+
     def test_breadth_titles(self):
         self.assertEqual([home.breadth(u, 100 - u) for u in (90, 60, 50, 40, 10)], ['大多數公司上漲。', '漲的比跌的多。', '漲跌家數相當。', '跌的比漲的多。', '大多數公司下跌。'])
         self.assertEqual(home.breadth(0, 0), '漲跌家數相當。')
