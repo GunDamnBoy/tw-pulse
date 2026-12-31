@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>互動地圖｜地勢 Relief</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="地勢（Relief）的互動地圖。兩千家上市櫃公司放在石膏白的台灣上，大小看市值，紅漲綠跌。點一家公司，供應商與客戶的連線會亮起來，可以一路點到海外。也能把光點聚成產業泡泡圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&family=Bodoni+Moda:opsz,wght@6..96,500..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<canvas id="cv" aria-label="互動地圖。右側清單提供相同內容的文字版。"></canvas>
+<div id="brand"><a href="./" aria-label="回地勢首頁"><b>地勢 <i>Relief</i></b></a><span id="day"></span></div>
+<div id="modes" role="group" aria-label="看法"><button data-mode="map">地圖</button><button data-mode="bub">泡泡</button><button data-mode="rot" hidden>輪動</button></div>
+<div id="hud" hidden></div>
+<div id="trail" hidden></div>
+<div id="cap" role="status" hidden></div>
+<div id="tools"><div id="lens" role="group" aria-label="光點顏色"></div><div id="zoom" role="group" aria-label="縮放"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">−</button><button data-z="tw">全台</button><button data-z="gl">全球</button></div></div>
+<div id="player" hidden></div>
+<aside id="panel"><button id="grip" aria-label="展開或收合面板"><i></i></button><div id="pbody"></div></aside>
+<div id="tip" hidden></div>
+<script src="vendor/d3-hierarchy.min.js"></script>
+<script src="atlas.js"></script>
+</body>
+</html>

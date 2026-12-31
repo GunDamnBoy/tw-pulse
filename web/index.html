@@ -1,26 +1,72 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>台股資金地圖</title>
-<meta name="claude:search" content="互動式台股地圖。兩千家上市櫃公司是台灣夜景裡的光點，大小看市值，顏色看漲跌。點一家公司，供應商與客戶的連線會亮起來，可以一路點到海外。也能把光點聚成產業泡泡圖，或播放板塊輪動。供應鏈圖、產業地圖、stock map、supply chain map。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="atlas.css">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>地勢 Relief｜台股成交地圖</title>
+<meta name="claude:search" content="地勢（Relief），台股成交地圖。畫面是一座石膏白的立體台灣，每個鄉鎮市區立著一疊圓片，一片是一家上市櫃公司，體積是成交額，紅漲綠跌。往下有產業漲跌尺、海外客戶供應線、公司搜尋與互動地圖。">
+<script>if(/^#(co-|ind-|bubble|flow|map$)/.test(location.hash))location.replace('map.html'+location.hash)</script>
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=Bodoni+Moda:opsz,wght@6..96,500..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<canvas id="cv" aria-label="台股資金地圖。右側清單提供相同內容的文字版。"></canvas>
-<div id="brand"><b>台股資金地圖</b><span id="day"></span></div>
-<div id="modes" role="group" aria-label="看法"><button data-mode="map">地圖</button><button data-mode="bub">泡泡</button><button data-mode="rot">輪動</button></div>
-<div id="hud" hidden></div>
-<div id="trail" hidden></div>
-<div id="cap" role="status" hidden></div>
-<div id="tools"><div id="lens" role="group" aria-label="光點顏色"></div><div id="zoom" role="group" aria-label="縮放"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">−</button><button data-z="tw">全台</button><button data-z="gl">全球</button></div></div>
-<div id="player" hidden></div>
-<aside id="panel"><button id="grip" aria-label="展開或收合面板"><i></i></button><div id="pbody"></div></aside>
-<div id="tip" hidden></div>
-<script src="vendor/d3-hierarchy.min.js"></script>
-<script src="atlas.js"></script>
+<main>
+<section class="hero" id="top">
+<img class="still" src="fallback.jpg" alt="">
+<canvas id="land" role="img" aria-label="石膏白的立體台灣。每個鄉鎮市區立著一疊圓片，一片是一家公司，體積是成交額，紅色上漲，綠色下跌。文字版見下方公司清單。"></canvas>
+<div id="labs" aria-hidden="true"></div><div id="tip" role="status" hidden></div>
+<div class="in">
+<header><a class="mark" href="#top">地勢 <i>Relief</i></a><span class="formal">台股成交地圖</span>
+<nav aria-label="段落"><a href="#today">今日</a><a href="#industry">產業</a><a href="#supply">供應鏈</a><a href="#company">公司</a><a href="map.html">地圖</a><a href="#method">方法</a></nav></header>
+<h1 class="{{long}}"><span>每一百元成交，</span><span>{{second}}</span></h1>
+<div class="lead"><div><p class="copy">{{copy}}</p><p class="upd">{{day}} 收盤，每個交易日傍晚起更新 <a class="stale" href="#quality" hidden>資料更新待確認</a></p></div>
+<div class="big"><div class="num">{{share}}%</div><p>{{lead}}占全市場成交額</p></div></div>
+</div>
+</section>
+
+<section class="band dark" id="today"><div class="kick">今日<a href="#top">回頁首</a></div>
+<h2>{{breadth}}</h2>
+<div class="split" aria-hidden="true"><i class="up" style="flex:{{ups}}"></i><i class="flat" style="flex:{{flats}}"></i><i class="dn" style="flex:{{dns}}"></i></div>
+<dl class="three"><div><dt>上漲</dt><dd class="num up">{{up}}</dd></div><div><dt>平盤</dt><dd class="num">{{flat}}</dd></div><div><dt>下跌</dt><dd class="num dn">{{dn}}</dd></div></dl>
+<div class="facts">{{facts}}</div></section>
+
+<section class="band pale" id="industry"><div class="kick">產業<a href="#top">回頁首</a></div>
+<h2>{{extremes}}</h2>
+<p class="intro">{{ind_count}}個產業排在同一條漲跌尺上。圓的面積是成交額，漲跌以成交額加權。點一個產業，會在地圖上打開。</p>
+{{swarm}}
+<details><summary>全部產業的漲跌與成交占比</summary><ul class="inds">{{ind_rows}}</ul></details></section>
+
+<section class="band plaster" id="supply"><div class="kick">供應鏈<a href="#top">回頁首</a></div>
+<h2>{{supply}}</h2>
+<p class="intro">一條線是一筆有公開原文的供應關係，從台股公司拉到海外客戶。線的顏色是該公司當天漲跌。目前有 {{customers}} 家客戶、{{lines}} 條線。</p>
+<div class="threads"><canvas id="lines" aria-hidden="true"></canvas><div id="pegs" aria-hidden="true"></div></div>
+<h3>海外客戶與往來的台股家數</h3><ul class="names">{{customer_rows}}</ul>
+<h3>政府與國營事業，得標的台股家數</h3><ul class="names">{{public_rows}}</ul>
+<p class="foot">互動地圖另外收錄 FactSet 的關係，家數會比較多。那些關係沒有逐筆原文，所以分開標示。</p></section>
+
+<section class="band dark" id="company"><div class="kick">公司<a href="#top">回頁首</a></div>
+<h2>成交最多的是{{busiest}}。</h2>
+<form role="search" id="find" hidden><label for="q">搜尋 {{company_count}} 家上市櫃公司</label><input id="q" type="search" placeholder="公司、代號或產業" autocomplete="off"></form>
+<div class="tabs" role="group" aria-label="排序" hidden><button type="button" data-s="a" aria-pressed="true">成交額</button><button type="button" data-s="m" aria-pressed="false">市值</button><button type="button" data-s="up" aria-pressed="false">漲幅</button><button type="button" data-s="dn" aria-pressed="false">跌幅</button></div>
+<ol class="rows" id="rows">{{companies}}</ol><p class="foot" id="rowsnote">前 20 名。點一家公司，看它的供應商與客戶。</p></section>
+
+<section class="band pale" id="map"><div class="kick">互動地圖<a href="#top">回頁首</a></div>
+<h2>想查得更細，<wbr>打開地圖。</h2>
+<div class="doors"><a href="map.html"><b>全台地圖</b><p>約兩千家公司放在登記地。點一家，供應商與客戶會亮起來。</p></a><a href="map.html#bubble"><b>產業泡泡</b><p>橫軸是當日漲跌，縱軸是月營收年增。看股價和營收是不是同一個方向。</p></a><a href="map.html#co-2330"><b>從台積電出發</b><p>拉遠看全球。順著線，一家一家走下去。</p></a></div></section>
+
+<section class="band dark" id="method"><div class="kick">方法與資料日期<a href="#top">回頁首</a></div>
+<h2>只畫查得到的，<wbr>缺的就留白。</h2>
+<div id="quality" role="status"></div>
+<div class="prose"><p>行情、市值、營收與季報，取自證交所與櫃買中心的政府開放資料。交易日 {{day}}，台北時間 {{at}} 取得。月營收採 {{revenue}}。</p>
+<p>成交額是買賣雙方成交的金額。它顯示市場的注意力，不代表資金流入或流出。</p>
+<p>位置依公司登記地址，精確到鄉鎮市區。北部公司密集，圓片會互相推開，所以位置是約略的。{{lost}} 家登記在海外或讀不出地區，不在圖上。</p>
+<p>首頁的供應線只用有公開原文的關係，共 {{docs}} 筆。來源是公司公告、供應商名單、重大訊息與政府採購網。</p>
+<p>地形高程取自 Mapzen Terrain Tiles，行政區取自內政部圖資，世界底圖取自 Natural Earth。</p>
+<p>內容供研究討論，不是投資建議。</p></div></section>
+</main>
+<script src="quality.js"></script><script src="vendor/three.min.js" defer></script><script src="studio.js" defer></script><script src="home.js" defer></script>
 </body>
 </html>

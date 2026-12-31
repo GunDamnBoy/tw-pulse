@@ -49,7 +49,8 @@ def main(path):
     R = A['rows']; px = sum(r['px'] is not None for r in R)
     for ok, why in ((len(R) > 1800, f'公司只有 {len(R)} 家'), (px > len(R) * .85, f'有股價的只有 {px} 家'), (len(A['edges']) > 100, '供應鏈關係變少'), (sum(r['g'] is not None for r in R) > 1500, '營收年增率缺太多'),
                     (I['days'][0]['date'] == A['day'], '索引與地圖日期不同'), (A['day'] == max(x['date'] for x in I['days']), f'日期倒退到 {A["day"]}'), (not any(k in A for k in ('est', 'lseg')), '含授權資料'),
-                    (all((d / f).is_file() for f in ('index.html', 'atlas.js', 'atlas.css', 'geo.json', 'relief.webp', 'vendor/d3-hierarchy.min.js')), '缺網頁檔'),
+                    (all((d / f).is_file() for f in ('index.html', 'home.css', 'home.js', 'home.json', 'quality.js', 'studio.js', 'height.png', 'fallback.jpg', 'vendor/three.min.js', 'map.html', 'atlas.js', 'atlas.css', 'geo.json', 'relief.webp', 'vendor/d3-hierarchy.min.js')), '缺網頁檔'),
+                    ('{{' not in (d / 'index.html').read_text(encoding='utf-8') and A['day'] in (d / 'index.html').read_text(encoding='utf-8'), '首頁沒有套用當日資料'),
                     (not any((d / f).exists() for f in ('desk.html', 'desk.js', 'desk.css')), '含僅供本機使用的研究桌'),
                     (not any(k in p.read_text(encoding='utf-8', errors='ignore') for p in d.rglob('*.json') for k in ('internal_only', 'internal_draft', 'tide-tw')), '含內部資料')):
         if not ok: bad.append(why)

@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
       await context.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-30T10:00:00Z')});
       const page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));
-      await page.goto(origin,{waitUntil:'networkidle'});
+      await page.goto(origin+'/map.html',{waitUntil:'networkidle'});
       await page.locator('#quality').waitFor();
       assert.match(await page.locator('#quality').innerText(),/行情應到 2026-12-29/);
       assert.equal(await page.locator('#quality img').count(),0);

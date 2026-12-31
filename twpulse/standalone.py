@@ -4,6 +4,7 @@ import json
 import shutil
 from pathlib import Path
 
+from . import home
 from .db import ROOT
 
 
@@ -36,7 +37,7 @@ def build(profile='internal', out=None):
     s = _snap('internal', 'synthetic')
     rot = s and dict(names={t['id']: t['name'] for t in s['themes']}, frames=[[f['day'], {k: v['totalG'] for k, v in f['t'].items()}] for f in s['frames']])
     img = 'data:image/webp;base64,' + base64.b64encode((w / 'relief.webp').read_bytes()).decode()
-    h = (w / 'index.html').read_text(encoding='utf-8')
+    h = (w / 'map.html').read_text(encoding='utf-8')
     h = h.replace('<link rel="stylesheet" href="atlas.css">', '<style>\n' + (w / 'atlas.css').read_text(encoding='utf-8') + '</style>')
     h = h.replace('<script src="vendor/d3-hierarchy.min.js"></script>', '<script>' + (w / 'vendor/d3-hierarchy.min.js').read_text(encoding='utf-8') + '</script>')
     h = h.replace('<script src="atlas.js"></script>', f'<script>window.TWP_ATLAS={_js(atlas)};window.TWP_GEO={(w / "geo.json").read_text()};window.TWP_ROT={_js(rot)};window.TWP_RELIEF="{img}"</script>\n<script>\n' + (w / 'atlas.js').read_text(encoding='utf-8') + '</script>')
@@ -54,6 +55,8 @@ def bundle(dest):
     for name in local_only:
         (dest / name).unlink(missing_ok=True)  # 重用舊輸出目錄時也不能殘留研究桌。
     shutil.copytree(ROOT / 'site/data/public', dest / 'data/public', dirs_exist_ok=True)
-    p = dest / 'index.html'                              # 公開站只找公開資料，不去試內部路徑
-    p.write_text(p.read_text(encoding='utf-8').replace('<script src="atlas.js">', '<script>window.TWP_PUBLIC=1</script>\n<script src="atlas.js">'), encoding='utf-8')
+    p = dest / 'map.html'                                # 公開站只找公開資料，不去試內部路徑
+    if p.exists():
+        p.write_text(p.read_text(encoding='utf-8').replace('<script src="atlas.js">', '<script>window.TWP_PUBLIC=1</script>\n<script src="atlas.js">'), encoding='utf-8')
+    home.write(dest)
     return dest
