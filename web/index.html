@@ -35,7 +35,7 @@
 
 <section class="band pale" id="industry"><div class="kick">產業<a href="#top">回頁首</a></div>
 <h2>{{extremes}}</h2>
-<p class="intro">{{ind_count}}個產業排在同一條漲跌尺上。圓的面積是成交額，漲跌以成交額加權。點一個產業，會在地圖上打開。</p>
+<p class="intro">{{ind_count}}個產業排在同一條漲跌尺上。{{ind_note}}圓的面積是成交額，漲跌以成交額加權。點一個產業，會在地圖上打開。</p>
 {{swarm}}
 <details><summary>全部產業的漲跌與成交占比</summary><ul class="inds">{{ind_rows}}</ul></details></section>
 
@@ -51,7 +51,7 @@
 <h2>成交最多的是{{busiest}}。</h2>
 <form role="search" id="find" hidden><label for="q">搜尋 {{company_count}} 家上市櫃公司</label><input id="q" type="search" placeholder="公司、代號或產業" autocomplete="off"></form>
 <div class="tabs" role="group" aria-label="排序" hidden><button type="button" data-s="a" aria-pressed="true">成交額</button><button type="button" data-s="m" aria-pressed="false">市值</button><button type="button" data-s="up" aria-pressed="false">漲幅</button><button type="button" data-s="dn" aria-pressed="false">跌幅</button></div>
-<ol class="rows" id="rows">{{companies}}</ol><p class="foot" id="rowsnote">前 20 名。點一家公司，看它的供應商與客戶。</p></section>
+<ol class="rows" id="rows">{{companies}}</ol><p class="foot" id="rowsnote">前 20 名。點一家公司，看它的供應商與客戶。全部 {{company_count}} 家。{{idle}}</p></section>
 
 <section class="band pale" id="map"><div class="kick">互動地圖<a href="#top">回頁首</a></div>
 <h2>想查得更細，<wbr>打開地圖。</h2>

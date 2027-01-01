@@ -3,7 +3,7 @@ import json
 import math
 import re
 from collections import defaultdict
-from decimal import Decimal as D
+from decimal import ROUND_HALF_UP, Decimal as D
 from statistics import median
 
 from . import factset, metrics as M, publish
@@ -162,7 +162,8 @@ def rotation(con, snap, allow, names, frames=20):
 
 def recap(rows, inds, edges, period):
     """今天三件事。每件事都由上面的數字挑出來，不寫原因。"""
-    s = lambda v, d=1: ('＋' if v > 0 else '−' if v < 0 else '') + f'{abs(v):,.{d}f}'
+    up = lambda v, d=1: f'{D(str(abs(v))).quantize(D(1).scaleb(-d), ROUND_HALF_UP):,}'      # 和網頁的進位一致
+    s = lambda v, d=1: ('＋' if v > 0 else '−' if v < 0 else '') + up(v, d)
     out = []
     big = [i for i in inds if i['a'] >= 50 and i['c'] is not None]
     if big:
@@ -172,7 +173,7 @@ def recap(rows, inds, edges, period):
     if odd:
         r = max(odd, key=lambda r: r['m'])
         period = period[:7].replace('-', ' 年 ') + ' 月'
-        out.append(dict(tag='股價與營收反向', id=r['id'], text=f'{r["n"]}跌 {abs(r["c"]):.1f}%，但{period}營收年增 {r["comparison_yoy"]:.0f}%。市值千億以上有 {len(odd)} 家這樣。'))
+        out.append(dict(tag='股價與營收反向', id=r['id'], text=f'{r["n"]}跌 {up(r["c"])}%，但{period}營收年增 {r["comparison_yoy"]:.0f}%。市值千億以上有 {len(odd)} 家這樣。'))
     by = {r['id']: r for r in rows}
     hub = defaultdict(set)
     for a, b, *_ in edges:

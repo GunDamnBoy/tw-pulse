@@ -40,7 +40,7 @@ class Home(unittest.TestCase):
     def test_numbers(self):
         for n, text in ((5, '五'), (10, '十'), (15, '十五'), (20, '二十'), (35, '三十五'), (99, '九十九'), (100, '一百')):
             self.assertEqual(home.cn(n), text)
-        self.assertEqual([home.signed(v) for v in (None, 0.04, -0.04, 1.25, -7.76)], ['—', '0.0%', '0.0%', '＋1.2%', '−7.8%'])
+        self.assertEqual([home.signed(v) for v in (None, 0.04, -0.04, 1.25, -7.76)], ['—', '0.0%', '0.0%', '＋1.3%', '−7.8%'])
 
     def test_gateway_index_gets_the_hero(self):
         A = atlas()

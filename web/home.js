@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),T=0,NM=1,IND=2,PL=3,LO=4,LA=5,AMT=6,CHG=7,CAP=8,mob=()=>innerWidth<=760,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=await(await fetch('home.json',{cache:'no-store'})).json(),R=D.rows,total=R.reduce((s,r)=>s+(r[AMT]||0),0);
-const sg=v=>v==null?'—':Math.abs(v)<.05?'0.0%':(v>0?'＋':'−')+Math.abs(v).toFixed(1)+'%',cls=v=>v>0?'up':v<0?'dn':'',money=v=>v==null?'—':v>=1e4?(v/1e4).toFixed(1)+' 兆':Math.round(v).toLocaleString('en-US')+' 億';
+const sg=v=>v==null?'—':Math.abs(v)<.05?'0.0%':(v>0?'＋':'−')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',cls=v=>v>0?'up':v<0?'dn':'',money=v=>v==null?'—':v>=1e4?(v/1e4).toFixed(1)+' 兆':Math.round(v).toLocaleString('en-US')+' 億';
 /* ---------- 資料是否過期 ---------- */
 const quality=()=>{const w=dataWarnings({...D,health:D.health});$('#quality').innerHTML=w.map(m=>`<p>${esc(m)}</p>`).join('');$('.stale').hidden=!w.length};quality();setInterval(quality,60000);
 /* ---------- 公司清單 ---------- */

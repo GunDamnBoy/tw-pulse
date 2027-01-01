@@ -4,6 +4,7 @@ import math
 import re
 from collections import defaultdict
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape as E
 from zoneinfo import ZoneInfo
 
@@ -19,16 +20,21 @@ def cn(n):
     return ('' if n < 20 else DIGITS[n // 10]) + '十' + (DIGITS[n % 10] if n % 10 else '')
 
 
+def fix(v, d=1):
+    """四捨五入到小數第 d 位。用十進位算，和網頁上的 toLocaleString 一致，同一個數字不會一處 1.1、一處 1.2。"""
+    return str(Decimal(str(v)).quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP))
+
+
 def signed(v, d=1):
     if v is None:
         return '—'
     if abs(v) < .5 * 10 ** -d:
         return f'{0:.{d}f}%'
-    return ('＋' if v > 0 else '−') + f'{abs(v):.{d}f}%'
+    return ('＋' if v > 0 else '−') + fix(abs(v), d) + '%'
 
 
 def verb(v, d=1):
-    return '持平' if abs(v) < .5 * 10 ** -d else ('漲 ' if v > 0 else '跌 ') + f'{abs(v):.{d}f}%'
+    return '持平' if abs(v) < .5 * 10 ** -d else ('漲 ' if v > 0 else '跌 ') + fix(abs(v), d) + '%'
 
 
 def tone(v):
@@ -153,7 +159,7 @@ def fields(A, H):
     at = datetime.fromisoformat(A['as_of'].replace('Z', '+00:00')).astimezone(ZoneInfo('Asia/Taipei')).strftime('%Y-%m-%d %H:%M') if A.get('as_of') else '時間不明'
     return dict(
         day=H['day'], share=H['share'], lead=E(lead['n']), second=E(second), long='long' if len(second) > 9 else '',
-        copy=f'上漲 {H["up"]:,} 家，下跌 {H["dn"]:,} 家。{E(hi["n"])}最強，{verb(hi["c"])}。{E(lo["n"])}最弱，{verb(lo["c"])}。成交最多的二十家公司，占全市場 {H["top20"]}%。',
+        copy=f'上漲 {H["up"]:,} 家，下跌 {H["dn"]:,} 家。{E(hi["n"])}最強，{verb(hi["c"])}。{E(lo["n"])}最弱，{verb(lo["c"])}。成交最多的二十家公司，占全市場 {H["top20"]}%。全市場成交 {money(H["total"])}元，上市與上櫃合計。',
         breadth=breadth(H['up'], H['dn']), up=f'{H["up"]:,}', dn=f'{H["dn"]:,}', flat=f'{H["flat"]:,}', ups=H['up'], dns=H['dn'], flats=H['flat'],
         facts=''.join(fact(f, A) for f in A['facts']),
         extremes=f'{E(hi["n"])}最強，<wbr>{E(lo["n"])}最弱。' if hi['c'] > 0 > lo['c'] else f'所有產業都上漲，<wbr>{E(hi["n"])}最多。' if lo['c'] >= 0 else f'所有產業都下跌，<wbr>{E(lo["n"])}最多。',
@@ -162,6 +168,8 @@ def fields(A, H):
         supply=f'往來最多的是{E(top[0]["n"])}。' if top else '供應鏈資料尚未到齊。', customers=len(H['customers']), lines=lines,
         customer_rows=''.join(link(c, v) for c, v in H['customers']), public_rows=''.join(link(c, v) for c, v in H['public'][:12]),
         busiest=E(H['active'][0]['n']), companies=''.join(company(r, A, i + 1) for i, r in enumerate(H['active'][:20])), company_count=f'{len(A["rows"]):,}',
+        ind_note=f'另有 {len(A["inds"]) - len(H["inds"])} 個產業當天沒有成交。' if len(A['inds']) > len(H['inds']) else '',
+        idle=f'其中 {len(A["rows"]) - H["up"] - H["dn"] - H["flat"]:,} 家當天沒有漲跌資料，多半是沒有成交。' if len(A['rows']) > H['up'] + H['dn'] + H['flat'] else '',
         revenue=E(f'{A["revenue_period"][:4]} 年 {int(A["revenue_period"][5:7])} 月') if A.get('revenue_period') else '尚未取得', docs=sum(bool(e[5]) for e in A['edges']), lost=A.get('lost', 0), at=at)
 
 
