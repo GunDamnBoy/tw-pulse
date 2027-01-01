@@ -7,6 +7,9 @@ on:
     - cron: '23 19 * * 1-5'       # 台北隔日 03:23
     - cron: '47 22 * * 1-5'       # 台北隔日 06:47，週二到週六
     - cron: '21 0 * * 2-6'        # 台北 08:21，週二到週六。這次還缺才寄信
+  push:                           # Mac mini 在台北 05:45、07:15（週二到週六）更新 trigger 報時；證交所開放資料約 05:20 換新
+    branches: [main]
+    paths: [trigger]
   workflow_dispatch:
 permissions:
   contents: write                 # 把累積的歷史存回 state 分支
@@ -25,7 +28,7 @@ jobs:
         run: bash ops/state.sh load
       - name: 抓資料、檢查、產生網站
         id: run
-        env: { SLOT: '${{ github.event.schedule }}' }
+        env: { SLOT: "${{ github.event_name == 'push' && 'clock' || github.event.schedule }}" }   # 報時不是最後一班，缺資料不寄信
         run: bash ops/ci.sh
       - name: 存回歷史
         if: steps.run.outputs.save == 'yes'
